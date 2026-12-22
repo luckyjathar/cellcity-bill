@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CELL CITY - Tax Invoice & Billing App</title>
+  <title>Multi-Firm Tax Invoice & Billing App</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -35,7 +35,7 @@
     .topbar {
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -43,17 +43,24 @@
       top: 0;
       z-index: 100;
       box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      gap: 8px;
     }
 
-    .topbar h1 { font-size: 1.15rem; letter-spacing: 0.5px; }
-    .topbar p { font-size: 0.72rem; opacity: 0.9; }
+    .topbar h1 { font-size: 1.1rem; letter-spacing: 0.4px; }
+    .topbar p { font-size: 0.7rem; opacity: 0.9; }
+
+    .topbar-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
 
     .nav-tabs {
       display: flex;
       background: #fff;
       border-bottom: 1px solid var(--border);
       position: sticky;
-      top: 60px;
+      top: 58px;
       z-index: 99;
     }
 
@@ -193,6 +200,79 @@
     }
 
     .backup-bar .btn { flex: 1; min-width: 140px; font-size: 0.8rem; padding: 8px 10px; }
+
+    /* FIRM SELECTOR STARTUP MODAL */
+    .firm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .firm-modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .firm-modal h2 {
+      color: var(--primary);
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .firm-modal p.desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .firm-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .firm-card:hover, .firm-card.selected {
+      border-color: var(--primary);
+      background: #fdf2f5;
+    }
+
+    .firm-card h4 {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .firm-card small {
+      display: block;
+      font-size: 0.74rem;
+      color: #4b5563;
+      line-height: 1.35;
+    }
+
+    .add-firm-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
 
     /* Camera & OCR Scanner Modal */
     .scanner-overlay {
@@ -414,6 +494,50 @@
 </head>
 <body>
 
+  <!-- FIRM SELECTION MODAL (OPENS ON STARTUP) -->
+  <div id="firmModalOverlay" class="firm-overlay no-print">
+    <div class="firm-modal">
+      <h2>🏪 Firm / Shop Nivad (Select Firm)</h2>
+      <p class="desc">Bill banavnyasathi khalilpaiki firm select kara kinva navin firm add kara:</p>
+
+      <div id="firmListContainer"></div>
+
+      <div class="add-firm-box">
+        <button type="button" class="btn btn-outline" style="width:100%;" onclick="toggleNewFirmForm()">+ Add New Firm / Shop</button>
+
+        <div id="newFirmForm" class="hidden" style="margin-top:12px;">
+          <div class="grid">
+            <div class="form-group">
+              <label>Firm / Shop Name *</label>
+              <input type="text" id="nfName" />
+            </div>
+            <div class="form-group">
+              <label>Tagline / Subtitle</label>
+              <input type="text" id="nfSub" value="MOBILE SALES, SERVICE & ACCESSORIES" />
+            </div>
+            <div class="form-group">
+              <label>Shop Address *</label>
+              <input type="text" id="nfAddr" />
+            </div>
+            <div class="form-group">
+              <label>Contact Label &amp; Phone *</label>
+              <input type="text" id="nfPhone" />
+            </div>
+            <div class="form-group">
+              <label>GST TIN No.</label>
+              <input type="text" id="nfGst" />
+            </div>
+            <div class="form-group">
+              <label>Jurisdiction City</label>
+              <input type="text" id="nfCity" value="Ratnagiri" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="saveNewFirm()">Save &amp; Select Firm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- DUAL BARCODE + OCR 15-DIGIT IMEI SCANNER MODAL -->
   <div id="scannerModal" class="scanner-overlay hidden no-print">
     <h3 style="font-size:1.05rem;">📷 Scan Box IMEI Number</h3>
@@ -439,10 +563,13 @@
 
   <div class="topbar no-print">
     <div>
-      <h1>CELL CITY</h1>
-      <p>Mobile Sales, Service &amp; Accessories • Ratnagiri</p>
+      <h1 id="topFirmName">CELL CITY</h1>
+      <p id="topFirmSub">Mobile Sales, Service &amp; Accessories • Ratnagiri</p>
     </div>
-    <button class="btn btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="resetNewBill()">+ New Bill</button>
+    <div class="topbar-btns">
+      <button class="btn btn-outline" style="padding:6px 10px; font-size:0.76rem;" onclick="openFirmSelector()">🔄 Change Firm</button>
+      <button class="btn btn-outline" style="padding:6px 10px; font-size:0.76rem;" onclick="resetNewBill()">+ New Bill</button>
+    </div>
   </div>
 
   <div class="nav-tabs no-print">
@@ -456,7 +583,7 @@
       <div class="card no-print">
         <div class="card-title">
           <span>1. Invoice &amp; Customer Details</span>
-          <span style="font-size:0.78rem; color:var(--muted);">GST: 27BABPM0657D2ZZ</span>
+          <span style="font-size:0.78rem; color:var(--muted);">GST: <span id="formGstLabel">27BABPM0657D2ZZ</span></span>
         </div>
         <div class="grid">
           <div class="form-group">
@@ -523,7 +650,7 @@
       <!-- LIVE INVOICE PREVIEW -->
       <div class="card">
         <div class="card-title no-print">
-          <span>3. Live Tax Invoice Preview</span>
+          <span>3. Live Tax Invoice Preview (<span id="previewFirmTag">CELL CITY</span>)</span>
           <span style="color:var(--success); font-size:0.78rem;">Print &amp; Direct Image Ready</span>
         </div>
 
@@ -531,13 +658,13 @@
           <div class="invoice-paper" id="invoicePaper">
             <div class="inv-top-row">
               <div class="shop-brand">
-                <h2>CELL CITY</h2>
-                <div class="sub">MOBILE SALES, SERVICE &amp; ACCESSORIES</div>
-                <div class="shop-addr">Shop No. 49, Shankeshwar Arcade, Athawada Bazar, Ratnagiri 415 612</div>
+                <h2 id="pFirmName">CELL CITY</h2>
+                <div class="sub" id="pFirmSub">MOBILE SALES, SERVICE &amp; ACCESSORIES</div>
+                <div class="shop-addr" id="pFirmAddr">Shop No. 49, Shankeshwar Arcade, Athawada Bazar, Ratnagiri 415 612</div>
               </div>
               <div class="inv-meta">
                 <div class="tax-badge">TAX INVOICE</div>
-                <p><strong>AFZAL:</strong> 9960171047 / 7020431772</p>
+                <p id="pFirmPhone"><strong>AFZAL:</strong> 9960171047 / 7020431772</p>
                 <p><strong>Invoice No:</strong> <span id="pInvNo">25051</span></p>
                 <p><strong>Date:</strong> <span id="pDate"></span></p>
               </div>
@@ -565,9 +692,9 @@
 
             <div class="inv-bottom">
               <div class="terms">
-                <div><strong>GST TIN: 27BABPM0657D2ZZ</strong></div>
+                <div><strong>GST TIN: <span id="pFirmGst">27BABPM0657D2ZZ</span></strong></div>
                 <strong>TERMS OF SALE:</strong>
-                1) All transactions are subject to Ratnagiri Jurisdiction.<br>
+                1) All transactions are subject to <span id="pFirmCity">Ratnagiri</span> Jurisdiction.<br>
                 2) Goods once sold will not be taken back/replaced.<br>
                 3) Warranty for the products is given by the company to which products belong.<br>
                 4) Problems of the warranty period products are handled by the authorised service station of the company, terms accepted.
@@ -598,7 +725,7 @@
               <div style="font-style:italic; color:var(--primary); font-weight:600;">😊 Thank You! Visit Again.</div>
               <div style="text-align:right;">
                 <div style="height:24px;"></div>
-                <strong>For CELL CITY</strong><br>
+                <strong>For <span id="pFirmSign">CELL CITY</span></strong><br>
                 <span style="font-size:0.72rem; color:#555;">Authorised Signatory</span>
               </div>
             </div>
@@ -619,7 +746,7 @@
       <div class="card">
         <div class="card-title">
           <span>Saved Bills &amp; Backup</span>
-          <input type="text" id="searchBox" placeholder="Search name, mobile, bill no..." style="padding:6px 10px; font-size:0.82rem; width:210px;" oninput="renderHistory()" />
+          <input type="text" id="searchBox" placeholder="Search firm, name, mobile, bill no..." style="padding:6px 10px; font-size:0.82rem; width:220px;" oninput="renderHistory()" />
         </div>
 
         <div class="backup-bar">
@@ -636,11 +763,153 @@
 
   <script>
     const STORAGE_KEY = 'cell_city_bills_v2';
+    const FIRMS_KEY = 'billing_firms_v1';
+
+    const DEFAULT_FIRMS = [
+      {
+        id: 'cell_city',
+        name: 'CELL CITY',
+        sub: 'MOBILE SALES, SERVICE & ACCESSORIES',
+        addr: 'Shop No. 49, Shankeshwar Arcade, Athawada Bazar, Ratnagiri 415 612',
+        phone: 'AFZAL: 9960171047 / 7020431772',
+        gst: '27BABPM0657D2ZZ',
+        city: 'Ratnagiri'
+      },
+      {
+        id: 'ss_mobiles',
+        name: 'SS MOBILES',
+        sub: 'MOBILE SALES, SERVICE & ACCESSORIES',
+        addr: 'Ratnagiri, Maharashtra 415 612',
+        phone: 'Contact: -',
+        gst: '-',
+        city: 'Ratnagiri'
+      },
+      {
+        id: 'moraya_mobiles',
+        name: 'MORAYA MOBILES & ELECTRONICS',
+        sub: 'MOBILE & ELECTRONICS SHOWROOM',
+        addr: 'Ratnagiri, Maharashtra 415 612',
+        phone: 'Contact: -',
+        gst: '-',
+        city: 'Ratnagiri'
+      }
+    ];
+
+    let activeFirm = DEFAULT_FIRMS[0];
     let items = [];
     let scanStream = null;
     let activeScanIndex = null;
     let torchOn = false;
     let nativeBarcodeTimer = null;
+
+    /* FIRM MANAGEMENT */
+    function getFirms() {
+      const saved = localStorage.getItem(FIRMS_KEY);
+      if (!saved) {
+        localStorage.setItem(FIRMS_KEY, JSON.stringify(DEFAULT_FIRMS));
+        return DEFAULT_FIRMS;
+      }
+      return JSON.parse(saved);
+    }
+
+    function setFirms(firms) {
+      localStorage.setItem(FIRMS_KEY, JSON.stringify(firms));
+    }
+
+    function renderFirmList() {
+      const firms = getFirms();
+      const container = document.getElementById('firmListContainer');
+      container.innerHTML = '';
+
+      firms.forEach((firm) => {
+        const div = document.createElement('div');
+        div.className = 'firm-card' + (activeFirm && activeFirm.id === firm.id ? ' selected' : '');
+        div.innerHTML = `
+          <div style="flex:1;" onclick="selectFirm('${firm.id}')">
+            <h4>${firm.name}</h4>
+            <small>${firm.addr}</small>
+            <small><strong>${firm.phone}</strong> ${firm.gst && firm.gst !== '-' ? ' • GST: ' + firm.gst : ''}</small>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="selectFirm('${firm.id}')">Select</button>
+            ${firm.id !== 'cell_city' ? `<button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:0.7rem;" onclick="deleteFirm(event, '${firm.id}')">Remove</button>` : ''}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function openFirmSelector() {
+      renderFirmList();
+      document.getElementById('firmModalOverlay').classList.remove('hidden');
+    }
+
+    function selectFirm(firmId) {
+      const firms = getFirms();
+      const found = firms.find(f => f.id === firmId);
+      if (!found) return;
+      activeFirm = found;
+      applyFirmToUI();
+      document.getElementById('firmModalOverlay').classList.add('hidden');
+    }
+
+    function applyFirmToUI() {
+      document.getElementById('topFirmName').innerText = activeFirm.name;
+      document.getElementById('topFirmSub').innerText = `${activeFirm.sub} • ${activeFirm.city}`;
+      document.getElementById('formGstLabel').innerText = activeFirm.gst || '-';
+      document.getElementById('previewFirmTag').innerText = activeFirm.name;
+
+      document.getElementById('pFirmName').innerText = activeFirm.name;
+      document.getElementById('pFirmSub').innerText = activeFirm.sub;
+      document.getElementById('pFirmAddr').innerText = activeFirm.addr;
+      document.getElementById('pFirmPhone').innerHTML = activeFirm.phone;
+      document.getElementById('pFirmGst').innerText = activeFirm.gst || '-';
+      document.getElementById('pFirmCity').innerText = activeFirm.city || 'Ratnagiri';
+      document.getElementById('pFirmSign').innerText = activeFirm.name;
+    }
+
+    function toggleNewFirmForm() {
+      document.getElementById('newFirmForm').classList.toggle('hidden');
+    }
+
+    function saveNewFirm() {
+      const name = document.getElementById('nfName').value.trim();
+      const addr = document.getElementById('nfAddr').value.trim();
+      if (!name || !addr) {
+        alert('Krupaya Firm Name ani Address bhara.');
+        return;
+      }
+
+      const newFirm = {
+        id: 'firm_' + Date.now(),
+        name: name.toUpperCase(),
+        sub: document.getElementById('nfSub').value.trim() || 'MOBILE SALES, SERVICE & ACCESSORIES',
+        addr: addr,
+        phone: document.getElementById('nfPhone').value.trim() || '-',
+        gst: document.getElementById('nfGst').value.trim() || '-',
+        city: document.getElementById('nfCity').value.trim() || 'Ratnagiri'
+      };
+
+      const firms = getFirms();
+      firms.push(newFirm);
+      setFirms(firms);
+
+      document.getElementById('nfName').value = '';
+      document.getElementById('nfAddr').value = '';
+      document.getElementById('nfPhone').value = '';
+      document.getElementById('nfGst').value = '';
+      document.getElementById('newFirmForm').classList.add('hidden');
+
+      selectFirm(newFirm.id);
+    }
+
+    function deleteFirm(event, firmId) {
+      event.stopPropagation();
+      if (!confirm('Hi firm list madhun kadhun takaychi ka?')) return;
+      const firms = getFirms().filter(f => f.id !== firmId);
+      setFirms(firms);
+      renderFirmList();
+    }
 
     function getBills() {
       const data = localStorage.getItem(STORAGE_KEY);
@@ -695,7 +964,6 @@
         await video.play();
         applyZoom(document.getElementById('zoomSlider').value);
 
-        // Background native BarcodeDetector if available
         if ('BarcodeDetector' in window) {
           const detector = new BarcodeDetector({ formats: ['code_128', 'ean_13', 'code_39', 'itf'] });
           nativeBarcodeTimer = setInterval(async () => {
@@ -730,13 +998,11 @@
 
     function find15DigitImeis(text) {
       if (!text) return [];
-      // Clean common OCR character confusions inside digit sequences
       const cleaned = text.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1');
       const matches = cleaned.match(/\b\d{15}\b/g);
       if (matches && matches.length > 0) {
         return [...new Set(matches)];
       }
-      // Also check sequences of 14-16 digits
       const loose = cleaned.match(/\d{14,16}/g);
       return loose ? [...new Set(loose)] : [];
     }
@@ -998,6 +1264,8 @@
 
       const totals = calculateTotals();
       const billObj = {
+        firmId: activeFirm.id,
+        firmName: activeFirm.name,
         invNo: document.getElementById('invNo').value.trim(),
         date: document.getElementById('invDate').value,
         custName,
@@ -1011,15 +1279,15 @@
       };
 
       const bills = getBills();
-      const existingIdx = bills.findIndex(b => b.invNo === billObj.invNo);
+      const existingIdx = bills.findIndex(b => b.invNo === billObj.invNo && (b.firmName || 'CELL CITY') === billObj.firmName);
       if (existingIdx >= 0) {
-        if (!confirm(`Bill #${billObj.invNo} aadhi pasun save ahe. Update karayche ka?`)) return;
+        if (!confirm(`Bill #${billObj.invNo} (${billObj.firmName}) aadhi pasun save ahe. Update karayche ka?`)) return;
         bills[existingIdx] = billObj;
       } else {
         bills.unshift(billObj);
       }
       setBills(bills);
-      alert(`Bill #${billObj.invNo} saved successfully!`);
+      alert(`Bill #${billObj.invNo} (${billObj.firmName}) saved successfully!`);
     }
 
     function buildPlainTextReceipt() {
@@ -1034,8 +1302,8 @@
         return `${i + 1}. ${it.model || 'Item'}${it.imei ? ' (IMEI: ' + it.imei + ')' : ''} - ₹${(q * r).toLocaleString('en-IN')}`;
       }).join('\n');
 
-      return `*CELL CITY - TAX INVOICE*\n` +
-        `Shop No. 49, Shankeshwar Arcade, Ratnagiri\n` +
+      return `*${activeFirm.name} - TAX INVOICE*\n` +
+        `${activeFirm.addr}\n` +
         `------------------------\n` +
         `*Bill No:* #${invNo}\n` +
         `*Date:* ${date}\n` +
@@ -1046,7 +1314,7 @@
         `*Taxable:* ₹${totals.subTotal.toFixed(2)}\n` +
         `*CGST + SGST:* ₹${(totals.cgst + totals.sgst).toFixed(2)}\n` +
         `*Total Amount:* ₹${Math.round(totals.grandTotal).toLocaleString('en-IN')}\n` +
-        `Thank you for shopping at CELL CITY!`;
+        `Thank you for shopping at ${activeFirm.name}!`;
     }
 
     function shareWhatsApp() {
@@ -1107,14 +1375,15 @@
             return;
           }
 
-          const fileName = `CELL_CITY_Bill_${invNo}.png`;
+          const cleanFirm = activeFirm.name.replace(/\s+/g, '_');
+          const fileName = `${cleanFirm}_Bill_${invNo}.png`;
           const file = new File([blob], fileName, { type: 'image/png' });
 
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             try {
               await navigator.share({
                 files: [file],
-                title: `CELL CITY Invoice #${invNo}`,
+                title: `${activeFirm.name} Invoice #${invNo}`,
                 text: `Tax Invoice #${invNo} - ${custName}`
               });
             } catch (err) {}
@@ -1150,7 +1419,7 @@
       const a = document.createElement('a');
       const today = new Date().toISOString().split('T')[0];
       a.href = url;
-      a.download = `CELL_CITY_Bills_Backup_${today}.json`;
+      a.download = `All_Firms_Bills_Backup_${today}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1167,8 +1436,8 @@
           if (!Array.isArray(imported)) throw new Error('Invalid format');
           const current = getBills();
           const map = new Map();
-          current.forEach(b => map.set(b.invNo, b));
-          imported.forEach(b => map.set(b.invNo, b));
+          current.forEach(b => map.set((b.firmName || 'CELL CITY') + '_' + b.invNo, b));
+          imported.forEach(b => map.set((b.firmName || 'CELL CITY') + '_' + b.invNo, b));
           const merged = Array.from(map.values());
           setBills(merged);
           renderHistory();
@@ -1189,22 +1458,22 @@
       }
       let lines = bills.map((b, idx) => {
         const tot = b.grandTotal || Math.round(calculateTotals(b.items, b.gstMode, b.gstPercent).grandTotal);
-        return `${idx + 1}) #${b.invNo} | ${formatDateDisplay(b.date)} | ${b.custName} (${b.custMobile || '-'}) | ₹${tot.toLocaleString('en-IN')}`;
+        return `${idx + 1}) [${b.firmName || 'CELL CITY'}] #${b.invNo} | ${formatDateDisplay(b.date)} | ${b.custName} | ₹${tot.toLocaleString('en-IN')}`;
       }).join('%0A');
 
-      const msg = `*CELL CITY - ALL BILLS BACKUP (${bills.length} Bills)*%0A------------------------%0A${lines}`;
+      const msg = `*ALL FIRMS BILLS BACKUP (${bills.length} Bills)*%0A------------------------%0A${lines}`;
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     }
 
-    function deleteBillProtected(invNo, custName) {
-      const step1 = confirm(`⚠️ Lock Alert: Bill #${invNo} (${custName}) delete karayche ahe ka?`);
+    function deleteBillProtected(invNo, custName, firmName) {
+      const step1 = confirm(`⚠️ Lock Alert: [${firmName}] Bill #${invNo} (${custName}) delete karayche ahe ka?`);
       if (!step1) return;
       const step2 = prompt(`Bill #${invNo} kayamche delete karnyasathi box madhe DELETE type kara:`);
       if (step2 !== 'DELETE') {
         alert('Bill delete cancel zale. Tumcha bill surakshit ahe.');
         return;
       }
-      const bills = getBills().filter(b => b.invNo !== invNo);
+      const bills = getBills().filter(b => !(b.invNo === invNo && (b.firmName || 'CELL CITY') === firmName));
       setBills(bills);
       renderHistory();
       alert(`Bill #${invNo} delete zale.`);
@@ -1227,7 +1496,8 @@
       const filtered = bills.filter(b =>
         b.custName.toLowerCase().includes(q) ||
         (b.custMobile && b.custMobile.includes(q)) ||
-        b.invNo.toLowerCase().includes(q)
+        b.invNo.toLowerCase().includes(q) ||
+        (b.firmName && b.firmName.toLowerCase().includes(q))
       );
 
       if (filtered.length === 0) {
@@ -1237,19 +1507,21 @@
 
       filtered.forEach(bill => {
         const total = bill.grandTotal || Math.round(calculateTotals(bill.items, bill.gstMode, bill.gstPercent).grandTotal);
+        const fName = bill.firmName || 'CELL CITY';
         const div = document.createElement('div');
         div.className = 'history-item';
         div.innerHTML = `
           <div>
-            <strong>#${bill.invNo} • ${bill.custName}</strong>
+            <span style="font-size:0.7rem; background:#fdf2f5; color:var(--primary); padding:2px 6px; border-radius:4px; font-weight:700;">${fName}</span>
+            <div style="margin-top:3px;"><strong>#${bill.invNo} • ${bill.custName}</strong></div>
             <div style="font-size:0.8rem; color:#555;">${formatDateDisplay(bill.date)} • ${bill.custMobile || '-'}</div>
-            <div style="font-size:0.78rem; color:var(--primary); margin-top:2px;">${bill.items.map(i => i.model).filter(Boolean).join(', ')}</div>
+            <div style="font-size:0.78rem; color:var(--accent); margin-top:2px;">${bill.items.map(i => i.model).filter(Boolean).join(', ')}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-weight:700; font-size:0.95rem;">₹${total.toLocaleString('en-IN')}</div>
             <div class="history-actions">
-              <button class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="loadBill('${bill.invNo}')">Open</button>
-              <button class="btn btn-danger" onclick="deleteBillProtected('${bill.invNo}', '${bill.custName.replace(/'/g, "\\'")}')">🔒 Delete</button>
+              <button class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="loadBill('${bill.invNo}', '${fName.replace(/'/g, "\\'")}')">Open</button>
+              <button class="btn btn-danger" onclick="deleteBillProtected('${bill.invNo}', '${bill.custName.replace(/'/g, "\\'")}', '${fName.replace(/'/g, "\\'")}')">🔒 Delete</button>
             </div>
           </div>
         `;
@@ -1257,10 +1529,17 @@
       });
     }
 
-    function loadBill(invNo) {
+    function loadBill(invNo, firmName) {
       const bills = getBills();
-      const bill = bills.find(b => b.invNo === invNo);
+      const bill = bills.find(b => b.invNo === invNo && (b.firmName || 'CELL CITY') === firmName);
       if (!bill) return;
+
+      const firms = getFirms();
+      const matchedFirm = firms.find(f => f.name === firmName);
+      if (matchedFirm) {
+        activeFirm = matchedFirm;
+        applyFirmToUI();
+      }
 
       document.getElementById('invNo').value = bill.invNo;
       document.getElementById('invDate').value = bill.date;
@@ -1293,7 +1572,9 @@
     window.onload = function () {
       const bills = getBills();
       document.getElementById('billCount').innerText = bills.length;
+      applyFirmToUI();
       resetNewBill();
+      openFirmSelector();
     };
   </script>
 </body>
