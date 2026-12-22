@@ -236,13 +236,20 @@
       box-shadow: 0 0 8px #ef4444;
     }
 
-    /* Invoice Preview Styling */
+    /* Preview Scroll Wrapper for Mobile */
+    .preview-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Invoice Paper Styling (Print & Direct Share Match) */
     .invoice-paper {
       background: #fff;
       border: 2px solid #222;
-      padding: 16px;
+      padding: 18px;
       color: #111;
       font-size: 0.85rem;
+      min-width: 680px;
     }
 
     .inv-top-row {
@@ -252,12 +259,11 @@
       border-bottom: 2px solid var(--primary);
       padding-bottom: 10px;
       margin-bottom: 10px;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .shop-brand h2 { color: var(--primary); font-size: 1.5rem; letter-spacing: 1px; margin-bottom: 2px; }
-    .shop-brand .sub { font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+    .shop-brand h2 { color: var(--primary); font-size: 1.55rem; letter-spacing: 1px; margin-bottom: 2px; }
+    .shop-brand .sub { font-size: 0.76rem; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
     .shop-addr {
       background: var(--primary);
       color: #fff;
@@ -268,7 +274,7 @@
       display: inline-block;
     }
 
-    .inv-meta { text-align: right; }
+    .inv-meta { text-align: right; white-space: nowrap; }
     .tax-badge {
       background: #222;
       color: #fff;
@@ -279,7 +285,7 @@
       display: inline-block;
       margin-bottom: 6px;
     }
-    .inv-meta p { font-size: 0.8rem; margin: 2px 0; }
+    .inv-meta p { font-size: 0.82rem; margin: 2px 0; }
 
     .cust-box {
       border: 1px solid #444;
@@ -291,28 +297,53 @@
       background: #fafafa;
     }
 
-    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-    .inv-table th, .inv-table td { border: 1px solid #444; padding: 7px 8px; text-align: left; vertical-align: top; }
-    .inv-table th { background: var(--primary); color: #fff; font-size: 0.8rem; }
-    .inv-table td.num, .inv-table th.num { text-align: right; }
+    /* AUTO-FIT COLUMN WIDTHS */
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      table-layout: auto;
+    }
+    .inv-table th, .inv-table td {
+      border: 1px solid #444;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .inv-table th {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+    }
+    .inv-table th.fit, .inv-table td.fit {
+      width: 1%;
+      white-space: nowrap;
+    }
+    .inv-table td.num, .inv-table th.num {
+      text-align: right;
+    }
+    .inv-table td.particulars-col {
+      width: auto;
+      word-break: break-word;
+    }
 
     .inv-bottom {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.45fr 1fr;
       gap: 12px;
       border: 1px solid #444;
       padding: 10px;
     }
 
-    .terms { font-size: 0.7rem; line-height: 1.4; }
-    .terms strong { display: block; margin-bottom: 3px; font-size: 0.74rem; }
+    .terms { font-size: 0.71rem; line-height: 1.4; }
+    .terms strong { display: block; margin-bottom: 3px; font-size: 0.75rem; }
 
     .totals-table { width: 100%; border-collapse: collapse; }
-    .totals-table td { border: 1px solid #444; padding: 5px 8px; font-size: 0.82rem; }
-    .totals-table tr.grand td { font-weight: 800; font-size: 0.95rem; background: #fdf2f5; color: var(--primary); }
+    .totals-table td { border: 1px solid #444; padding: 5px 8px; font-size: 0.82rem; white-space: nowrap; }
+    .totals-table tr.grand td { font-weight: 800; font-size: 0.96rem; background: #fdf2f5; color: var(--primary); }
 
     .sign-area {
-      margin-top: 24px;
+      margin-top: 26px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -348,7 +379,8 @@
       .no-print { display: none !important; }
       .container { max-width: 100%; width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-      .invoice-paper { border: 2px solid #000; padding: 14px; font-size: 12px; }
+      .preview-scroll { overflow: visible; }
+      .invoice-paper { border: 2px solid #000; padding: 16px; font-size: 12px; width: 100%; min-width: 100%; }
     }
   </style>
 </head>
@@ -452,81 +484,83 @@
       <div class="card">
         <div class="card-title no-print">
           <span>3. Live Tax Invoice Preview</span>
-          <span style="color:var(--success); font-size:0.78rem;">Print &amp; Image Share Ready</span>
+          <span style="color:var(--success); font-size:0.78rem;">Print &amp; Direct Image Ready</span>
         </div>
 
-        <div class="invoice-paper" id="invoicePaper">
-          <div class="inv-top-row">
-            <div class="shop-brand">
-              <h2>CELL CITY</h2>
-              <div class="sub">MOBILE SALES, SERVICE &amp; ACCESSORIES</div>
-              <div class="shop-addr">Shop No. 49, Shankeshwar Arcade, Athawada Bazar, Ratnagiri 415 612</div>
+        <div class="preview-scroll">
+          <div class="invoice-paper" id="invoicePaper">
+            <div class="inv-top-row">
+              <div class="shop-brand">
+                <h2>CELL CITY</h2>
+                <div class="sub">MOBILE SALES, SERVICE &amp; ACCESSORIES</div>
+                <div class="shop-addr">Shop No. 49, Shankeshwar Arcade, Athawada Bazar, Ratnagiri 415 612</div>
+              </div>
+              <div class="inv-meta">
+                <div class="tax-badge">TAX INVOICE</div>
+                <p><strong>AFZAL:</strong> 9960171047 / 7020431772</p>
+                <p><strong>Invoice No:</strong> <span id="pInvNo">25051</span></p>
+                <p><strong>Date:</strong> <span id="pDate"></span></p>
+              </div>
             </div>
-            <div class="inv-meta">
-              <div class="tax-badge">TAX INVOICE</div>
-              <p><strong>AFZAL:</strong> 9960171047 / 7020431772</p>
-              <p><strong>Invoice No:</strong> <span id="pInvNo">25051</span></p>
-              <p><strong>Date:</strong> <span id="pDate"></span></p>
+
+            <div class="cust-box">
+              <div><strong>Customer Name:</strong> <span id="pCustName">-</span></div>
+              <div><strong>Mobile:</strong> <span id="pCustMobile">-</span></div>
+              <div><strong>Customer GST No:</strong> <span id="pCustGst">-</span></div>
+              <div><strong>Payment Mode:</strong> <span id="pPayMode">Cash</span></div>
             </div>
-          </div>
 
-          <div class="cust-box">
-            <div><strong>Customer Name:</strong> <span id="pCustName">-</span></div>
-            <div><strong>Mobile:</strong> <span id="pCustMobile">-</span></div>
-            <div><strong>Customer GST No:</strong> <span id="pCustGst">-</span></div>
-            <div><strong>Payment Mode:</strong> <span id="pPayMode">Cash</span></div>
-          </div>
-
-          <table class="inv-table">
-            <thead>
-              <tr>
-                <th style="width:5%;">#</th>
-                <th style="width:55%;">Particulars (Model / IMEI / Battery / Charger / HSN)</th>
-                <th class="num" style="width:10%;">Qty</th>
-                <th class="num" style="width:15%;">Rate (₹)</th>
-                <th class="num" style="width:15%;">Amount (₹)</th>
-              </tr>
-            </thead>
-            <tbody id="pItemsBody"></tbody>
-          </table>
-
-          <div class="inv-bottom">
-            <div class="terms">
-              <div><strong>GST TIN: 27BABPM0657D2ZZ</strong></div>
-              <strong>TERMS OF SALE:</strong>
-              1) All transactions are subject to Ratnagiri Jurisdiction.<br>
-              2) Goods once sold will not be taken back/replaced.<br>
-              3) Warranty for the products is given by the company to which products belong.<br>
-              4) Problems of the warranty period products are handled by the authorised service station of the company, terms accepted.
-            </div>
-            <div>
-              <table class="totals-table">
+            <table class="inv-table">
+              <thead>
                 <tr>
-                  <td>Taxable Amount</td>
-                  <td style="text-align:right;" id="pSubTotal">₹0.00</td>
+                  <th class="fit">#</th>
+                  <th>Particulars (Model / IMEI / Battery / Charger / HSN)</th>
+                  <th class="fit num">Qty</th>
+                  <th class="fit num">Rate (₹)</th>
+                  <th class="fit num">Amount (₹)</th>
                 </tr>
-                <tr>
-                  <td>CGST (<span id="pCgstRate">9</span>%)</td>
-                  <td style="text-align:right;" id="pCgstAmt">₹0.00</td>
-                </tr>
-                <tr>
-                  <td>SGST (<span id="pSgstRate">9</span>%)</td>
-                  <td style="text-align:right;" id="pSgstAmt">₹0.00</td>
-                </tr>
-                <tr class="grand">
-                  <td>Total ₹</td>
-                  <td style="text-align:right;" id="pGrandTotal">₹0.00</td>
-                </tr>
-              </table>
-            </div>
-          </div>
+              </thead>
+              <tbody id="pItemsBody"></tbody>
+            </table>
 
-          <div class="sign-area">
-            <div style="font-style:italic; color:var(--primary); font-weight:600;">😊 Thank You! Visit Again.</div>
-            <div style="text-align:right;">
-              <div style="height:22px;"></div>
-              <strong>For CELL CITY</strong><br>
-              <span style="font-size:0.72rem; color:#555;">Authorised Signatory</span>
+            <div class="inv-bottom">
+              <div class="terms">
+                <div><strong>GST TIN: 27BABPM0657D2ZZ</strong></div>
+                <strong>TERMS OF SALE:</strong>
+                1) All transactions are subject to Ratnagiri Jurisdiction.<br>
+                2) Goods once sold will not be taken back/replaced.<br>
+                3) Warranty for the products is given by the company to which products belong.<br>
+                4) Problems of the warranty period products are handled by the authorised service station of the company, terms accepted.
+              </div>
+              <div>
+                <table class="totals-table">
+                  <tr>
+                    <td>Taxable Amount</td>
+                    <td style="text-align:right;" id="pSubTotal">₹0.00</td>
+                  </tr>
+                  <tr>
+                    <td>CGST (<span id="pCgstRate">9</span>%)</td>
+                    <td style="text-align:right;" id="pCgstAmt">₹0.00</td>
+                  </tr>
+                  <tr>
+                    <td>SGST (<span id="pSgstRate">9</span>%)</td>
+                    <td style="text-align:right;" id="pSgstAmt">₹0.00</td>
+                  </tr>
+                  <tr class="grand">
+                    <td>Total ₹</td>
+                    <td style="text-align:right;" id="pGrandTotal">₹0.00</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="sign-area">
+              <div style="font-style:italic; color:var(--primary); font-weight:600;">😊 Thank You! Visit Again.</div>
+              <div style="text-align:right;">
+                <div style="height:24px;"></div>
+                <strong>For CELL CITY</strong><br>
+                <span style="font-size:0.72rem; color:#555;">Authorised Signatory</span>
+              </div>
             </div>
           </div>
         </div>
@@ -535,7 +569,7 @@
           <button class="btn btn-primary" onclick="saveBill()">💾 Save Bill</button>
           <button class="btn btn-secondary" onclick="window.print()">🖨️ Print</button>
           <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp Text</button>
-          <button class="btn btn-share" id="btnShareImg" onclick="shareBillImage()">📤 Direct Share (Image)</button>
+          <button class="btn btn-share" id="btnShareImg" onclick="shareBillImage()">📤 Direct Share</button>
         </div>
       </div>
     </div>
@@ -781,11 +815,11 @@
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${details}</td>
-          <td class="num">${q || ''}</td>
-          <td class="num">${r ? r.toLocaleString('en-IN') : ''}</td>
-          <td class="num"><strong>${amt ? amt.toLocaleString('en-IN') : '0'}</strong></td>
+          <td class="fit">${idx + 1}</td>
+          <td class="particulars-col">${details}</td>
+          <td class="fit num">${q || ''}</td>
+          <td class="fit num">${r ? r.toLocaleString('en-IN') : ''}</td>
+          <td class="fit num"><strong>${amt ? amt.toLocaleString('en-IN') : '0'}</strong></td>
         `;
         tbody.appendChild(tr);
       });
@@ -869,7 +903,7 @@
       window.open(url, '_blank');
     }
 
-    /* DIRECT SHARE AS PNG IMAGE */
+    /* DIRECT SHARE AS EXACT PRINT-STYLE PNG IMAGE */
     async function shareBillImage() {
       const btn = document.getElementById('btnShareImg');
       const paper = document.getElementById('invoicePaper');
@@ -884,16 +918,36 @@
       btn.disabled = true;
       btn.innerText = '⏳ Creating Image...';
 
+      // Create an offscreen A4-proportioned clone so mobile screen never squeezes columns
+      const cloneWrapper = document.createElement('div');
+      cloneWrapper.style.position = 'fixed';
+      cloneWrapper.style.left = '-9999px';
+      cloneWrapper.style.top = '0';
+      cloneWrapper.style.width = '794px';
+      cloneWrapper.style.background = '#ffffff';
+      cloneWrapper.style.padding = '16px';
+
+      const clonedPaper = paper.cloneNode(true);
+      clonedPaper.style.width = '100%';
+      clonedPaper.style.minWidth = '100%';
+      clonedPaper.style.border = '2px solid #000000';
+      cloneWrapper.appendChild(clonedPaper);
+      document.body.appendChild(cloneWrapper);
+
       try {
-        const canvas = await html2canvas(paper, {
-          scale: 2.5,
+        const canvas = await html2canvas(cloneWrapper, {
+          scale: 2.2,
+          width: 794,
+          windowWidth: 794,
           backgroundColor: '#ffffff',
           useCORS: true
         });
 
+        document.body.removeChild(cloneWrapper);
+
         canvas.toBlob(async (blob) => {
           btn.disabled = false;
-          btn.innerText = '📤 Direct Share (Image)';
+          btn.innerText = '📤 Direct Share';
 
           if (!blob) {
             alert('Image tayar karnyat adchan aali.');
@@ -912,7 +966,6 @@
               });
             } catch (err) {}
           } else {
-            // Desktop / unsupported browser fallback: Download PNG image
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -921,12 +974,13 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            alert('Tumchya browser madhe direct file share supported nahi, mhanun Bill Image download keli ahe!');
+            alert('Bill Image download keli ahe!');
           }
         }, 'image/png');
       } catch (err) {
+        if (document.body.contains(cloneWrapper)) document.body.removeChild(cloneWrapper);
         btn.disabled = false;
-        btn.innerText = '📤 Direct Share (Image)';
+        btn.innerText = '📤 Direct Share';
         alert('Error creating bill image.');
       }
     }
