@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CELL CITY - Tax Invoice & Billing App</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --primary: #8b1e3f;
@@ -194,7 +194,7 @@
 
     .backup-bar .btn { flex: 1; min-width: 140px; font-size: 0.8rem; padding: 8px 10px; }
 
-    /* Camera Scanner Modal */
+    /* Camera & OCR Scanner Modal */
     .scanner-overlay {
       position: fixed;
       inset: 0;
@@ -216,27 +216,38 @@
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid #38bdf8;
-      margin: 12px 0;
+      margin: 10px 0;
       background: #000;
     }
 
     .scanner-box video {
       width: 100%;
       display: block;
-      max-height: 280px;
+      max-height: 260px;
       object-fit: cover;
+      transform-origin: center center;
     }
 
     .scan-guide {
       position: absolute;
       left: 8%;
       right: 8%;
-      top: 32%;
-      bottom: 32%;
+      top: 30%;
+      bottom: 30%;
       border: 2px dashed #22c55e;
       border-radius: 6px;
-      box-shadow: 0 0 0 9999px rgba(0,0,0,0.35);
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.4);
       pointer-events: none;
+    }
+
+    .zoom-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
     }
 
     .scan-controls {
@@ -244,7 +255,14 @@
       flex-wrap: wrap;
       gap: 8px;
       justify-content: center;
-      margin-top: 6px;
+    }
+
+    .imei-choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
     }
 
     /* Preview Scroll Wrapper */
@@ -396,21 +414,27 @@
 </head>
 <body>
 
-  <!-- ENHANCED IMEI BARCODE SCANNER MODAL -->
+  <!-- DUAL BARCODE + OCR 15-DIGIT IMEI SCANNER MODAL -->
   <div id="scannerModal" class="scanner-overlay hidden no-print">
-    <h3 style="font-size:1.05rem;">📷 Scan Box IMEI Barcode</h3>
-    <p id="scannerHint" style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Fakt IMEI barcode hirvya box madhe 15-20 cm durun dhara</p>
+    <h3 style="font-size:1.05rem;">📷 Scan Box IMEI Number</h3>
+    <p id="scannerHint" style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Box varil IMEI numbers hirvya box madhe gheun "📸 Read IMEI" daba</p>
     <div class="scanner-box">
       <video id="scannerVideo" playsinline autoplay muted></video>
       <div class="scan-guide"></div>
     </div>
+    <div class="zoom-row">
+      <span>Zoom:</span>
+      <input type="range" id="zoomSlider" min="1" max="3" step="0.2" value="1.4" oninput="applyZoom(this.value)" />
+      <span id="zoomVal">1.4x</span>
+    </div>
     <div class="scan-controls">
-      <button type="button" class="btn btn-scan" id="btnTorch" onclick="toggleTorch()">🔦 Flash</button>
-      <button type="button" class="btn btn-whatsapp" onclick="captureAndDecode()">📸 Photo Scan</button>
-      <button type="button" class="btn btn-outline" onclick="document.getElementById('barcodePhotoInput').click()">🖼️ Gallery</button>
+      <button type="button" class="btn btn-whatsapp" id="btnReadImei" onclick="captureAndReadImei()">📸 Read IMEI</button>
+      <button type="button" class="btn btn-scan" onclick="toggleTorch()">🔦 Flash</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('nativeCamInput').click()">📱 Phone Camera</button>
       <button type="button" class="btn btn-danger" style="padding:10px 14px; font-size:0.85rem;" onclick="stopScanner()">✖ Close</button>
     </div>
-    <input type="file" id="barcodePhotoInput" accept="image/*" capture="environment" class="hidden" onchange="scanFromFile(event)" />
+    <div id="imeiChoices" class="imei-choices"></div>
+    <input type="file" id="nativeCamInput" accept="image/*" capture="environment" class="hidden" onchange="scanFromNativePhoto(event)" />
   </div>
 
   <div class="topbar no-print">
@@ -614,9 +638,9 @@
     const STORAGE_KEY = 'cell_city_bills_v2';
     let items = [];
     let scanStream = null;
-    let zxingReader = null;
     let activeScanIndex = null;
     let torchOn = false;
+    let nativeBarcodeTimer = null;
 
     function getBills() {
       const data = localStorage.getItem(STORAGE_KEY);
@@ -635,15 +659,17 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    /* HIGH-ACCURACY ZXING + AUTOFOCUS BARCODE SCANNER */
-    function extractCleanImei(rawText) {
-      if (!rawText) return '';
-      const digitsOnly = rawText.replace(/\D/g, '');
-      // Prefer 15-digit IMEI if present inside longer string
-      const imeiMatch = rawText.match(/\b\d{15}\b/);
-      if (imeiMatch) return imeiMatch[0];
-      if (digitsOnly.length >= 14 && digitsOnly.length <= 16) return digitsOnly;
-      return rawText.trim();
+    /* DUAL ENGINE: LIVE BARCODE + OCR 15-DIGIT IMEI READER */
+    function applyZoom(val) {
+      document.getElementById('zoomVal').innerText = val + 'x';
+      const video = document.getElementById('scannerVideo');
+      video.style.transform = `scale(${val})`;
+      if (scanStream) {
+        const track = scanStream.getVideoTracks()[0];
+        if (track && track.getCapabilities && track.getCapabilities().zoom) {
+          track.applyConstraints({ advanced: [{ zoom: parseFloat(val) }] }).catch(() => {});
+        }
+      }
     }
 
     async function startScanner(index) {
@@ -652,138 +678,154 @@
       const modal = document.getElementById('scannerModal');
       const video = document.getElementById('scannerVideo');
       const hint = document.getElementById('scannerHint');
+      document.getElementById('imeiChoices').innerHTML = '';
 
       modal.classList.remove('hidden');
-      hint.innerText = 'Camera suru hot ahe... Barcode 15-20 cm durun hirvya box madhe dhara.';
+      hint.innerText = 'Box varil IMEI numbers hirvya box madhe gheun "📸 Read IMEI" daba.';
 
       try {
-        // Request High-Res Rear Camera with Continuous Autofocus
         scanStream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: { ideal: 'environment' },
             width: { ideal: 1920 },
-            height: { ideal: 1080 },
-            focusMode: { ideal: 'continuous' }
+            height: { ideal: 1080 }
           }
         });
-
         video.srcObject = scanStream;
         await video.play();
+        applyZoom(document.getElementById('zoomSlider').value);
 
-        // Try enabling continuous autofocus track constraint if supported
-        const track = scanStream.getVideoTracks()[0];
-        if (track && track.applyConstraints) {
-          try {
-            await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-          } catch (e) {}
-        }
-
-        // Use ZXing Multi-Format Reader (supports dense Code-128 box barcodes)
-        if (typeof ZXing !== 'undefined') {
-          const hints = new Map();
-          hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-          hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-            ZXing.BarcodeFormat.CODE_128,
-            ZXing.BarcodeFormat.EAN_13,
-            ZXing.BarcodeFormat.CODE_39,
-            ZXing.BarcodeFormat.ITF
-          ]);
-
-          zxingReader = new ZXing.BrowserMultiFormatReader(hints, 250);
-          zxingReader.decodeFromVideoElement(video, (result, err) => {
-            if (result && result.getText()) {
-              const imei = extractCleanImei(result.getText());
-              if (imei) {
-                items[activeScanIndex].imei = imei;
-                stopScanner();
-                renderItemsForm();
-                updatePreview();
-              }
+        // Background native BarcodeDetector if available
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['code_128', 'ean_13', 'code_39', 'itf'] });
+          nativeBarcodeTimer = setInterval(async () => {
+            if (video.readyState === 4) {
+              try {
+                const codes = await detector.detect(video);
+                if (codes.length > 0) {
+                  const found = find15DigitImeis(codes[0].rawValue);
+                  if (found.length > 0) {
+                    selectImeiValue(found[0]);
+                  }
+                }
+              } catch (e) {}
             }
-          });
+          }, 400);
         }
       } catch (err) {
-        hint.innerText = 'Live camera blocked ahe. Khali "Photo Scan" kinva "Gallery" button vapra.';
+        hint.innerText = 'Live camera blocked ahe. Khali "📱 Phone Camera" button dabun box cha photo kadha.';
       }
     }
 
     async function toggleTorch() {
       if (!scanStream) return;
       const track = scanStream.getVideoTracks()[0];
-      if (!track || !track.getCapabilities) return;
-      const caps = track.getCapabilities();
-      if (!caps.torch) {
-        alert('Ya browser madhe camera flash control available nahi.');
+      if (!track || !track.getCapabilities || !track.getCapabilities().torch) {
+        alert('Torch support nahi.');
         return;
       }
       torchOn = !torchOn;
-      try {
-        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
-      } catch (e) {}
+      await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {});
     }
 
-    /* CAPTURE STILL FRAME FROM VIDEO & DECODE */
-    async function captureAndDecode() {
+    function find15DigitImeis(text) {
+      if (!text) return [];
+      // Clean common OCR character confusions inside digit sequences
+      const cleaned = text.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1');
+      const matches = cleaned.match(/\b\d{15}\b/g);
+      if (matches && matches.length > 0) {
+        return [...new Set(matches)];
+      }
+      // Also check sequences of 14-16 digits
+      const loose = cleaned.match(/\d{14,16}/g);
+      return loose ? [...new Set(loose)] : [];
+    }
+
+    async function captureAndReadImei() {
       const video = document.getElementById('scannerVideo');
-      const hint = document.getElementById('scannerHint');
       if (!video || video.readyState < 2) {
-        document.getElementById('barcodePhotoInput').click();
+        document.getElementById('nativeCamInput').click();
         return;
       }
 
-      hint.innerText = '⏳ Photo scan hot ahe...';
       const canvas = document.createElement('canvas');
       canvas.width = video.videoWidth || 1280;
       canvas.height = video.videoHeight || 720;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      const dataUrl = canvas.toDataURL('image/png');
-      await decodeImageDataUrl(dataUrl);
+      await runOcrOnImage(canvas);
     }
 
-    /* SCAN FROM PHONE CAMERA PHOTO / GALLERY FILE */
-    function scanFromFile(event) {
+    function scanFromNativePhoto(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async function (e) {
-        await decodeImageDataUrl(e.target.result);
+      const img = new Image();
+      img.onload = async function () {
+        await runOcrOnImage(img);
       };
-      reader.readAsDataURL(file);
+      img.src = URL.createObjectURL(file);
       event.target.value = '';
     }
 
-    async function decodeImageDataUrl(dataUrl) {
+    async function runOcrOnImage(imageSource) {
       const hint = document.getElementById('scannerHint');
-      if (typeof ZXing === 'undefined') {
-        alert('Barcode library load zali nahi. Internet connection check kara.');
+      const btn = document.getElementById('btnReadImei');
+      const choicesDiv = document.getElementById('imeiChoices');
+      choicesDiv.innerHTML = '';
+
+      if (typeof Tesseract === 'undefined') {
+        alert('OCR engine load zale nahi. Internet connection check kara.');
         return;
       }
 
+      btn.disabled = true;
+      btn.innerText = '⏳ Reading...';
+      hint.innerText = '⏳ Box varil 15-digit IMEI number vachat ahe (2-3 sec)...';
+
       try {
-        const hints = new Map();
-        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-        const reader = new ZXing.BrowserMultiFormatReader(hints);
-        const result = await reader.decodeFromImageUrl(dataUrl);
-        if (result && result.getText()) {
-          const imei = extractCleanImei(result.getText());
-          items[activeScanIndex].imei = imei;
-          stopScanner();
-          renderItemsForm();
-          updatePreview();
+        const result = await Tesseract.recognize(imageSource, 'eng', {
+          tessedit_char_whitelist: '0123456789IMEISN:/ -'
+        });
+
+        const text = result.data.text || '';
+        const imeis = find15DigitImeis(text);
+
+        btn.disabled = false;
+        btn.innerText = '📸 Read IMEI';
+
+        if (imeis.length === 1) {
+          selectImeiValue(imeis[0]);
+        } else if (imeis.length > 1) {
+          hint.innerText = 'Box var 2 IMEI sapadle (IMEI 1 / IMEI 2) — ek nivada:';
+          imeis.forEach((num, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-whatsapp';
+            b.innerText = `IMEI ${idx + 1}: ${num}`;
+            b.onclick = () => selectImeiValue(num);
+            choicesDiv.appendChild(b);
+          });
         } else {
-          hint.innerText = '❌ Barcode sapadla nahi. Box chya IMEI barcode cha javalun clear photo kadha.';
+          hint.innerText = '❌ 15-digit IMEI clear disla nahi. Flash on kara kinva "📱 Phone Camera" ne javalun photo kadha.';
         }
       } catch (err) {
-        hint.innerText = '❌ Barcode read zala nahi. Ekach IMEI barcode zoom karun photo kadha.';
+        btn.disabled = false;
+        btn.innerText = '📸 Read IMEI';
+        hint.innerText = 'Error reading image. Punha prayatna kara.';
       }
     }
 
+    function selectImeiValue(imei) {
+      items[activeScanIndex].imei = imei;
+      stopScanner();
+      renderItemsForm();
+      updatePreview();
+    }
+
     function stopScanner() {
-      if (zxingReader) {
-        try { zxingReader.reset(); } catch (e) {}
-        zxingReader = null;
+      if (nativeBarcodeTimer) {
+        clearInterval(nativeBarcodeTimer);
+        nativeBarcodeTimer = null;
       }
       if (scanStream) {
         scanStream.getTracks().forEach(t => t.stop());
@@ -842,7 +884,7 @@
               <label>IMEI No.</label>
               <div class="imei-group">
                 <input type="text" value="${item.imei}" oninput="updateItemField(${idx}, 'imei', this.value)" />
-                <button type="button" class="btn btn-scan" onclick="startScanner(${idx})" title="Scan IMEI Barcode">📷 Scan</button>
+                <button type="button" class="btn btn-scan" onclick="startScanner(${idx})" title="Scan IMEI">📷 Scan</button>
               </div>
             </div>
             <div class="form-group">
