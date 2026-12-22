@@ -30,7 +30,6 @@
       padding-bottom: 40px;
     }
 
-    /* App Header */
     .topbar {
       background: linear-gradient(135deg, var(--primary), var(--accent));
       color: #fff;
@@ -107,11 +106,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
     }
 
@@ -147,7 +148,6 @@
       border-radius: 8px;
       padding: 12px;
       margin-bottom: 12px;
-      position: relative;
     }
 
     .item-header {
@@ -161,11 +161,11 @@
     }
 
     .btn {
-      padding: 10px 16px;
+      padding: 10px 14px;
       border: none;
       border-radius: 6px;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -193,7 +193,25 @@
       min-width: 140px;
     }
 
-    /* Invoice Preview Styling (Matches Physical Bill) */
+    .backup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .backup-bar .btn {
+      flex: 1;
+      min-width: 145px;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+    }
+
+    /* Invoice Preview Styling */
     .invoice-paper {
       background: #fff;
       border: 2px solid #222;
@@ -344,6 +362,7 @@
       border-radius: 8px;
       margin-bottom: 10px;
       background: #fff;
+      gap: 10px;
     }
 
     .hidden { display: none !important; }
@@ -362,14 +381,14 @@
   <div class="topbar no-print">
     <div>
       <h1>CELL CITY</h1>
-      <p>Mobile Sales, Service & Accessories • Ratnagiri</p>
+      <p>Mobile Sales, Service &amp; Accessories • Ratnagiri</p>
     </div>
     <button class="btn btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="resetNewBill()">+ New Bill</button>
   </div>
 
   <div class="nav-tabs no-print">
-    <button class="nav-tab active" id="tabCreate" onclick="switchTab('create')">Create & Preview Bill</button>
-    <button class="nav-tab" id="tabHistory" onclick="switchTab('history')">Saved Bills (<span id="billCount">1</span>)</button>
+    <button class="nav-tab active" id="tabCreate" onclick="switchTab('create')">Create &amp; Preview Bill</button>
+    <button class="nav-tab" id="tabHistory" onclick="switchTab('history')">Saved Bills (<span id="billCount">0</span>)</button>
   </div>
 
   <div class="container">
@@ -377,7 +396,7 @@
     <div id="sectionCreate">
       <div class="card no-print">
         <div class="card-title">
-          <span>1. Invoice & Customer Details</span>
+          <span>1. Invoice &amp; Customer Details</span>
           <span style="font-size:0.78rem; color:var(--muted);">GST: 27BABPM0657D2ZZ</span>
         </div>
         <div class="grid">
@@ -391,15 +410,15 @@
           </div>
           <div class="form-group">
             <label>Customer Name *</label>
-            <input type="text" id="custName" placeholder="e.g. Aparna Loher" oninput="updatePreview()" />
+            <input type="text" id="custName" value="" oninput="updatePreview()" />
           </div>
           <div class="form-group">
             <label>Mobile Number *</label>
-            <input type="tel" id="custMobile" placeholder="e.g. 7391812803" oninput="updatePreview()" />
+            <input type="tel" id="custMobile" value="" oninput="updatePreview()" />
           </div>
           <div class="form-group">
-            <label>Customer GST No. (Optional)</label>
-            <input type="text" id="custGst" placeholder="Optional" oninput="updatePreview()" />
+            <label>Customer GST No.</label>
+            <input type="text" id="custGst" value="" oninput="updatePreview()" />
           </div>
           <div class="form-group">
             <label>Payment Mode</label>
@@ -422,19 +441,20 @@
 
         <div class="grid" style="margin-top:10px;">
           <div class="form-group">
-            <label>Tax Calculation Mode</label>
+            <label>GST Calculation Mode (Auto CGST &amp; SGST)</label>
             <select id="gstMode" onchange="updatePreview()">
-              <option value="none">Direct Net Price (No Extra Tax)</option>
-              <option value="inclusive">GST Included in Rate (18% Split)</option>
-              <option value="exclusive">Add Extra GST on Rate (18%)</option>
+              <option value="inclusive">GST Included in Rate (Auto Split)</option>
+              <option value="exclusive">Add Extra GST on Rate</option>
+              <option value="none">No GST (0%)</option>
             </select>
           </div>
           <div class="form-group">
             <label>GST Rate (%)</label>
             <select id="gstPercent" onchange="updatePreview()">
-              <option value="18">18% (9% CGST + 9% SGST)</option>
+              <option value="18" selected>18% (9% CGST + 9% SGST)</option>
               <option value="12">12% (6% CGST + 6% SGST)</option>
               <option value="5">5% (2.5% CGST + 2.5% SGST)</option>
+              <option value="28">28% (14% CGST + 14% SGST)</option>
               <option value="0">0%</option>
             </select>
           </div>
@@ -445,7 +465,7 @@
       <div class="card">
         <div class="card-title no-print">
           <span>3. Live Tax Invoice Preview</span>
-          <span style="color:var(--success); font-size:0.78rem;">Ready to Print / Share</span>
+          <span style="color:var(--success); font-size:0.78rem;">Auto CGST / SGST Ready</span>
         </div>
 
         <div class="invoice-paper" id="invoicePaper">
@@ -459,7 +479,7 @@
               <div class="tax-badge">TAX INVOICE</div>
               <p><strong>AFZAL:</strong> 9960171047 / 7020431772</p>
               <p><strong>Invoice No:</strong> <span id="pInvNo">25051</span></p>
-              <p><strong>Date:</strong> <span id="pDate">22/12/2026</span></p>
+              <p><strong>Date:</strong> <span id="pDate"></span></p>
             </div>
           </div>
 
@@ -495,15 +515,15 @@
             <div>
               <table class="totals-table">
                 <tr>
-                  <td>Taxable / Sub Total</td>
+                  <td>Taxable Amount</td>
                   <td style="text-align:right;" id="pSubTotal">₹0.00</td>
                 </tr>
                 <tr>
-                  <td>CGST (<span id="pCgstRate">0</span>%)</td>
+                  <td>CGST (<span id="pCgstRate">9</span>%)</td>
                   <td style="text-align:right;" id="pCgstAmt">₹0.00</td>
                 </tr>
                 <tr>
-                  <td>SGST (<span id="pSgstRate">0</span>%)</td>
+                  <td>SGST (<span id="pSgstRate">9</span>%)</td>
                   <td style="text-align:right;" id="pSgstAmt">₹0.00</td>
                 </tr>
                 <tr class="grand">
@@ -532,55 +552,33 @@
       </div>
     </div>
 
-    <!-- HISTORY SECTION -->
+    <!-- HISTORY & BACKUP SECTION -->
     <div id="sectionHistory" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>Saved Invoices</span>
-          <input type="text" id="searchBox" placeholder="Search name, mobile, bill no..." style="padding:5px 8px; font-size:0.8rem; width:200px;" oninput="renderHistory()" />
+          <span>Saved Bills &amp; Backup</span>
+          <input type="text" id="searchBox" placeholder="Search name, mobile, bill no..." style="padding:6px 10px; font-size:0.82rem; width:210px;" oninput="renderHistory()" />
         </div>
+
+        <div class="backup-bar">
+          <button class="btn btn-primary" onclick="downloadBackup()">⬇️ Download Full Backup</button>
+          <button class="btn btn-whatsapp" onclick="backupToWhatsApp()">📲 WhatsApp All Bills Summary</button>
+          <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup File</button>
+          <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)" />
+        </div>
+
         <div id="historyList"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'cell_city_bills_v1';
-
-    // Default sample bill matching your uploaded photo (#25050)
-    const sampleBills = [
-      {
-        invNo: '25050',
-        date: '2026-12-21',
-        custName: 'Aparna Loher',
-        custMobile: '7391812803',
-        custGst: '',
-        payMode: 'Cash',
-        gstMode: 'none',
-        gstPercent: '18',
-        items: [
-          {
-            model: 'Vivo Y11 4/64',
-            imei: '867007084566741',
-            battery: '',
-            charger: '',
-            hsn: '8517',
-            qty: 1,
-            rate: 18999
-          }
-        ]
-      }
-    ];
-
+    const STORAGE_KEY = 'cell_city_bills_v2';
     let items = [];
 
     function getBills() {
       const data = localStorage.getItem(STORAGE_KEY);
-      if (!data) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleBills));
-        return sampleBills;
-      }
-      return JSON.parse(data);
+      return data ? JSON.parse(data) : [];
     }
 
     function setBills(bills) {
@@ -601,8 +599,8 @@
         imei: '',
         battery: '',
         charger: '',
-        hsn: '8517',
-        qty: 1,
+        hsn: '',
+        qty: '',
         rate: ''
       });
       renderItemsForm();
@@ -611,7 +609,7 @@
 
     function removeItem(index) {
       if (items.length === 1) {
-        alert('At least one item is required.');
+        alert('At least one item row is required.');
         return;
       }
       items.splice(index, 1);
@@ -637,32 +635,32 @@
           </div>
           <div class="grid">
             <div class="form-group">
-              <label>Model No. / Item Name *</label>
-              <input type="text" value="${item.model}" placeholder="e.g. Vivo Y11 4/64" oninput="updateItemField(${idx}, 'model', this.value)" />
+              <label>Item / Model Name *</label>
+              <input type="text" value="${item.model}" oninput="updateItemField(${idx}, 'model', this.value)" />
             </div>
             <div class="form-group">
               <label>IMEI No.</label>
-              <input type="text" value="${item.imei}" placeholder="15-digit IMEI" oninput="updateItemField(${idx}, 'imei', this.value)" />
+              <input type="text" value="${item.imei}" oninput="updateItemField(${idx}, 'imei', this.value)" />
             </div>
             <div class="form-group">
               <label>Battery No.</label>
-              <input type="text" value="${item.battery}" placeholder="Optional" oninput="updateItemField(${idx}, 'battery', this.value)" />
+              <input type="text" value="${item.battery}" oninput="updateItemField(${idx}, 'battery', this.value)" />
             </div>
             <div class="form-group">
               <label>Charger No.</label>
-              <input type="text" value="${item.charger}" placeholder="Optional" oninput="updateItemField(${idx}, 'charger', this.value)" />
+              <input type="text" value="${item.charger}" oninput="updateItemField(${idx}, 'charger', this.value)" />
             </div>
             <div class="form-group">
               <label>HSN Code</label>
-              <input type="text" value="${item.hsn}" placeholder="8517" oninput="updateItemField(${idx}, 'hsn', this.value)" />
+              <input type="text" value="${item.hsn}" oninput="updateItemField(${idx}, 'hsn', this.value)" />
             </div>
             <div class="form-group">
-              <label>Quantity</label>
+              <label>Quantity *</label>
               <input type="number" min="1" value="${item.qty}" oninput="updateItemField(${idx}, 'qty', this.value)" />
             </div>
             <div class="form-group">
               <label>Rate (₹) *</label>
-              <input type="number" min="0" value="${item.rate}" placeholder="18999" oninput="updateItemField(${idx}, 'rate', this.value)" />
+              <input type="number" min="0" value="${item.rate}" oninput="updateItemField(${idx}, 'rate', this.value)" />
             </div>
           </div>
         `;
@@ -670,16 +668,16 @@
       });
     }
 
-    function calculateTotals() {
+    function calculateTotals(targetItems = items, targetGstMode = null, targetGstPct = null) {
       let rawSum = 0;
-      items.forEach(it => {
+      targetItems.forEach(it => {
         const q = parseFloat(it.qty) || 0;
         const r = parseFloat(it.rate) || 0;
         rawSum += q * r;
       });
 
-      const gstMode = document.getElementById('gstMode').value;
-      const gstPct = parseFloat(document.getElementById('gstPercent').value) || 0;
+      const gstMode = targetGstMode !== null ? targetGstMode : document.getElementById('gstMode').value;
+      const gstPct = targetGstPct !== null ? parseFloat(targetGstPct) : (parseFloat(document.getElementById('gstPercent').value) || 0);
 
       let subTotal = rawSum;
       let cgst = 0;
@@ -718,7 +716,7 @@
         const r = parseFloat(it.rate) || 0;
         const amt = q * r;
 
-        let details = `<strong>${it.model || 'Mobile / Item'}</strong>`;
+        let details = `<strong>${it.model || '-'}</strong>`;
         if (it.imei) details += `<br><span style="font-size:0.78rem;">IMEI: ${it.imei}</span>`;
         if (it.battery) details += `<br><span style="font-size:0.78rem;">Battery No: ${it.battery}</span>`;
         if (it.charger) details += `<br><span style="font-size:0.78rem;">Charger No: ${it.charger}</span>`;
@@ -728,9 +726,9 @@
         tr.innerHTML = `
           <td>${idx + 1}</td>
           <td>${details}</td>
-          <td class="num">${q}</td>
-          <td class="num">${r.toLocaleString('en-IN')}</td>
-          <td class="num"><strong>${amt.toLocaleString('en-IN')}</strong></td>
+          <td class="num">${q || ''}</td>
+          <td class="num">${r ? r.toLocaleString('en-IN') : ''}</td>
+          <td class="num"><strong>${amt ? amt.toLocaleString('en-IN') : '0'}</strong></td>
         `;
         tbody.appendChild(tr);
       });
@@ -753,6 +751,7 @@
         return;
       }
 
+      const totals = calculateTotals();
       const billObj = {
         invNo: document.getElementById('invNo').value.trim(),
         date: document.getElementById('invDate').value,
@@ -762,6 +761,7 @@
         payMode: document.getElementById('payMode').value,
         gstMode: document.getElementById('gstMode').value,
         gstPercent: document.getElementById('gstPercent').value,
+        grandTotal: Math.round(totals.grandTotal),
         items: JSON.parse(JSON.stringify(items))
       };
 
@@ -785,9 +785,11 @@
       const date = formatDateDisplay(document.getElementById('invDate').value);
       const totals = calculateTotals();
 
-      let itemLines = items.map((it, i) =>
-        `${i + 1}. ${it.model || 'Item'}${it.imei ? ' (IMEI: ' + it.imei + ')' : ''} - ₹${(it.qty * it.rate).toLocaleString('en-IN')}`
-      ).join('%0A');
+      let itemLines = items.map((it, i) => {
+        const q = parseFloat(it.qty) || 0;
+        const r = parseFloat(it.rate) || 0;
+        return `${i + 1}. ${it.model || 'Item'}${it.imei ? ' (IMEI: ' + it.imei + ')' : ''} - ₹${(q * r).toLocaleString('en-IN')}`;
+      }).join('%0A');
 
       const msg = `*CELL CITY - TAX INVOICE*%0A` +
         `Shop No. 49, Shankeshwar Arcade, Ratnagiri%0A` +
@@ -798,11 +800,72 @@
         `------------------------%0A` +
         `${itemLines}%0A` +
         `------------------------%0A` +
+        `*Taxable:* ₹${totals.subTotal.toFixed(2)}%0A` +
+        `*CGST + SGST:* ₹${(totals.cgst + totals.sgst).toFixed(2)}%0A` +
         `*Total Amount:* ₹${Math.round(totals.grandTotal).toLocaleString('en-IN')}%0A` +
         `Thank you for shopping at CELL CITY!`;
 
       const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
       window.open(url, '_blank');
+    }
+
+    /* FULL BACKUP & RESTORE FUNCTIONS */
+    function downloadBackup() {
+      const bills = getBills();
+      if (bills.length === 0) {
+        alert('Backup ghenyapoorvi kamit kami ek bill save kara.');
+        return;
+      }
+      const dataStr = JSON.stringify(bills, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `CELL_CITY_Bills_Backup_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('Invalid format');
+          const current = getBills();
+          const map = new Map();
+          current.forEach(b => map.set(b.invNo, b));
+          imported.forEach(b => map.set(b.invNo, b));
+          const merged = Array.from(map.values());
+          setBills(merged);
+          renderHistory();
+          alert(`Backup restore successful! Total bills: ${merged.length}`);
+        } catch (err) {
+          alert('Chukichi backup file! Krupaya valid .json backup file nivada.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function backupToWhatsApp() {
+      const bills = getBills();
+      if (bills.length === 0) {
+        alert('No saved bills to backup.');
+        return;
+      }
+      let lines = bills.map((b, idx) => {
+        const tot = b.grandTotal || Math.round(calculateTotals(b.items, b.gstMode, b.gstPercent).grandTotal);
+        return `${idx + 1}) #${b.invNo} | ${formatDateDisplay(b.date)} | ${b.custName} (${b.custMobile || '-'}) | ₹${tot.toLocaleString('en-IN')}`;
+      }).join('%0A');
+
+      const msg = `*CELL CITY - ALL BILLS BACKUP (${bills.length} Bills)*%0A------------------------%0A${lines}`;
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
     }
 
     function switchTab(tab) {
@@ -821,28 +884,28 @@
 
       const filtered = bills.filter(b =>
         b.custName.toLowerCase().includes(q) ||
-        b.custMobile.includes(q) ||
+        (b.custMobile && b.custMobile.includes(q)) ||
         b.invNo.toLowerCase().includes(q)
       );
 
       if (filtered.length === 0) {
-        list.innerHTML = '<p style="color:#666; text-align:center; padding:20px;">No bills found.</p>';
+        list.innerHTML = '<p style="color:#666; text-align:center; padding:20px;">No saved bills found.</p>';
         return;
       }
 
       filtered.forEach(bill => {
-        const total = bill.items.reduce((acc, it) => acc + (parseFloat(it.qty || 0) * parseFloat(it.rate || 0)), 0);
+        const total = bill.grandTotal || Math.round(calculateTotals(bill.items, bill.gstMode, bill.gstPercent).grandTotal);
         const div = document.createElement('div');
         div.className = 'history-item';
         div.innerHTML = `
           <div>
             <strong>#${bill.invNo} • ${bill.custName}</strong>
-            <div style="font-size:0.8rem; color:#555;">${formatDateDisplay(bill.date)} • ${bill.custMobile || 'No Mobile'}</div>
-            <div style="font-size:0.78rem; color:var(--primary); margin-top:2px;">${bill.items.map(i => i.model).join(', ')}</div>
+            <div style="font-size:0.8rem; color:#555;">${formatDateDisplay(bill.date)} • ${bill.custMobile || '-'}</div>
+            <div style="font-size:0.78rem; color:var(--primary); margin-top:2px;">${bill.items.map(i => i.model).filter(Boolean).join(', ')}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">₹${total.toLocaleString('en-IN')}</div>
-            <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="loadBill('${bill.invNo}')">Open Bill</button>
+            <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="loadBill('${bill.invNo}')">Open</button>
           </div>
         `;
         list.appendChild(div);
@@ -860,7 +923,7 @@
       document.getElementById('custMobile').value = bill.custMobile;
       document.getElementById('custGst').value = bill.custGst || '';
       document.getElementById('payMode').value = bill.payMode || 'Cash';
-      document.getElementById('gstMode').value = bill.gstMode || 'none';
+      document.getElementById('gstMode').value = bill.gstMode || 'inclusive';
       document.getElementById('gstPercent').value = bill.gstPercent || '18';
       items = JSON.parse(JSON.stringify(bill.items));
 
@@ -882,7 +945,6 @@
       switchTab('create');
     }
 
-    // Initialize App
     window.onload = function () {
       const bills = getBills();
       document.getElementById('billCount').innerText = bills.length;
