@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CELL CITY - Tax Invoice & Billing App</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <style>
     :root {
       --primary: #8b1e3f;
@@ -197,7 +198,7 @@
     .scanner-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(15, 23, 42, 0.95);
       z-index: 9999;
       display: flex;
       flex-direction: column;
@@ -211,11 +212,11 @@
     .scanner-box {
       position: relative;
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid #38bdf8;
-      margin: 14px 0;
+      margin: 12px 0;
       background: #000;
     }
 
@@ -226,23 +227,33 @@
       object-fit: cover;
     }
 
-    .scan-line {
+    .scan-guide {
       position: absolute;
-      left: 10%;
-      right: 10%;
-      top: 50%;
-      height: 2px;
-      background: #ef4444;
-      box-shadow: 0 0 8px #ef4444;
+      left: 8%;
+      right: 8%;
+      top: 32%;
+      bottom: 32%;
+      border: 2px dashed #22c55e;
+      border-radius: 6px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.35);
+      pointer-events: none;
     }
 
-    /* Preview Scroll Wrapper for Mobile */
+    .scan-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    /* Preview Scroll Wrapper */
     .preview-scroll {
       width: 100%;
       overflow-x: auto;
     }
 
-    /* Invoice Paper Styling (Print & Direct Share Match) */
+    /* Invoice Paper Styling */
     .invoice-paper {
       background: #fff;
       border: 2px solid #222;
@@ -297,7 +308,6 @@
       background: #fafafa;
     }
 
-    /* AUTO-FIT COLUMN WIDTHS */
     .inv-table {
       width: 100%;
       border-collapse: collapse;
@@ -386,15 +396,21 @@
 </head>
 <body>
 
-  <!-- IMEI BARCODE SCANNER MODAL -->
+  <!-- ENHANCED IMEI BARCODE SCANNER MODAL -->
   <div id="scannerModal" class="scanner-overlay hidden no-print">
-    <h3 style="font-size:1.05rem;">📷 Scan IMEI Barcode</h3>
-    <p id="scannerHint" style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Mobile box varil IMEI barcode camera samor dhara</p>
+    <h3 style="font-size:1.05rem;">📷 Scan Box IMEI Barcode</h3>
+    <p id="scannerHint" style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Fakt IMEI barcode hirvya box madhe 15-20 cm durun dhara</p>
     <div class="scanner-box">
       <video id="scannerVideo" playsinline autoplay muted></video>
-      <div class="scan-line"></div>
+      <div class="scan-guide"></div>
     </div>
-    <button class="btn btn-danger" style="padding:10px 20px; font-size:0.9rem;" onclick="stopScanner()">✖ Close Camera</button>
+    <div class="scan-controls">
+      <button type="button" class="btn btn-scan" id="btnTorch" onclick="toggleTorch()">🔦 Flash</button>
+      <button type="button" class="btn btn-whatsapp" onclick="captureAndDecode()">📸 Photo Scan</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('barcodePhotoInput').click()">🖼️ Gallery</button>
+      <button type="button" class="btn btn-danger" style="padding:10px 14px; font-size:0.85rem;" onclick="stopScanner()">✖ Close</button>
+    </div>
+    <input type="file" id="barcodePhotoInput" accept="image/*" capture="environment" class="hidden" onchange="scanFromFile(event)" />
   </div>
 
   <div class="topbar no-print">
@@ -598,8 +614,9 @@
     const STORAGE_KEY = 'cell_city_bills_v2';
     let items = [];
     let scanStream = null;
-    let scanTimer = null;
+    let zxingReader = null;
     let activeScanIndex = null;
+    let torchOn = false;
 
     function getBills() {
       const data = localStorage.getItem(STORAGE_KEY);
@@ -618,66 +635,161 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
-    /* IMEI BARCODE CAMERA SCANNER */
+    /* HIGH-ACCURACY ZXING + AUTOFOCUS BARCODE SCANNER */
+    function extractCleanImei(rawText) {
+      if (!rawText) return '';
+      const digitsOnly = rawText.replace(/\D/g, '');
+      // Prefer 15-digit IMEI if present inside longer string
+      const imeiMatch = rawText.match(/\b\d{15}\b/);
+      if (imeiMatch) return imeiMatch[0];
+      if (digitsOnly.length >= 14 && digitsOnly.length <= 16) return digitsOnly;
+      return rawText.trim();
+    }
+
     async function startScanner(index) {
       activeScanIndex = index;
+      torchOn = false;
       const modal = document.getElementById('scannerModal');
       const video = document.getElementById('scannerVideo');
       const hint = document.getElementById('scannerHint');
 
-      if (!('BarcodeDetector' in window)) {
-        const manualCode = prompt('Ya browser madhe direct camera barcode scanner supported nahi. IMEI barcode scanner gun ne scan kara kinva ithe paste kara:');
-        if (manualCode) {
-          items[index].imei = manualCode.trim();
-          renderItemsForm();
-          updatePreview();
+      modal.classList.remove('hidden');
+      hint.innerText = 'Camera suru hot ahe... Barcode 15-20 cm durun hirvya box madhe dhara.';
+
+      try {
+        // Request High-Res Rear Camera with Continuous Autofocus
+        scanStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            focusMode: { ideal: 'continuous' }
+          }
+        });
+
+        video.srcObject = scanStream;
+        await video.play();
+
+        // Try enabling continuous autofocus track constraint if supported
+        const track = scanStream.getVideoTracks()[0];
+        if (track && track.applyConstraints) {
+          try {
+            await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+          } catch (e) {}
         }
+
+        // Use ZXing Multi-Format Reader (supports dense Code-128 box barcodes)
+        if (typeof ZXing !== 'undefined') {
+          const hints = new Map();
+          hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+          hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+            ZXing.BarcodeFormat.CODE_128,
+            ZXing.BarcodeFormat.EAN_13,
+            ZXing.BarcodeFormat.CODE_39,
+            ZXing.BarcodeFormat.ITF
+          ]);
+
+          zxingReader = new ZXing.BrowserMultiFormatReader(hints, 250);
+          zxingReader.decodeFromVideoElement(video, (result, err) => {
+            if (result && result.getText()) {
+              const imei = extractCleanImei(result.getText());
+              if (imei) {
+                items[activeScanIndex].imei = imei;
+                stopScanner();
+                renderItemsForm();
+                updatePreview();
+              }
+            }
+          });
+        }
+      } catch (err) {
+        hint.innerText = 'Live camera blocked ahe. Khali "Photo Scan" kinva "Gallery" button vapra.';
+      }
+    }
+
+    async function toggleTorch() {
+      if (!scanStream) return;
+      const track = scanStream.getVideoTracks()[0];
+      if (!track || !track.getCapabilities) return;
+      const caps = track.getCapabilities();
+      if (!caps.torch) {
+        alert('Ya browser madhe camera flash control available nahi.');
+        return;
+      }
+      torchOn = !torchOn;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+      } catch (e) {}
+    }
+
+    /* CAPTURE STILL FRAME FROM VIDEO & DECODE */
+    async function captureAndDecode() {
+      const video = document.getElementById('scannerVideo');
+      const hint = document.getElementById('scannerHint');
+      if (!video || video.readyState < 2) {
+        document.getElementById('barcodePhotoInput').click();
+        return;
+      }
+
+      hint.innerText = '⏳ Photo scan hot ahe...';
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      await decodeImageDataUrl(dataUrl);
+    }
+
+    /* SCAN FROM PHONE CAMERA PHOTO / GALLERY FILE */
+    function scanFromFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        await decodeImageDataUrl(e.target.result);
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    async function decodeImageDataUrl(dataUrl) {
+      const hint = document.getElementById('scannerHint');
+      if (typeof ZXing === 'undefined') {
+        alert('Barcode library load zali nahi. Internet connection check kara.');
         return;
       }
 
       try {
-        modal.classList.remove('hidden');
-        hint.innerText = 'Mobile box varil IMEI barcode camera samor dhara...';
-        scanStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' }
-        });
-        video.srcObject = scanStream;
-
-        const detector = new BarcodeDetector({
-          formats: ['code_128', 'ean_13', 'code_39', 'itf', 'qr_code']
-        });
-
-        scanTimer = setInterval(async () => {
-          if (video.readyState === video.HAVE_ENOUGH_DATA) {
-            try {
-              const barcodes = await detector.detect(video);
-              if (barcodes.length > 0) {
-                const code = barcodes[0].rawValue.trim();
-                if (code) {
-                  items[activeScanIndex].imei = code;
-                  stopScanner();
-                  renderItemsForm();
-                  updatePreview();
-                }
-              }
-            } catch (e) {}
-          }
-        }, 350);
+        const hints = new Map();
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+        const reader = new ZXing.BrowserMultiFormatReader(hints);
+        const result = await reader.decodeFromImageUrl(dataUrl);
+        if (result && result.getText()) {
+          const imei = extractCleanImei(result.getText());
+          items[activeScanIndex].imei = imei;
+          stopScanner();
+          renderItemsForm();
+          updatePreview();
+        } else {
+          hint.innerText = '❌ Barcode sapadla nahi. Box chya IMEI barcode cha javalun clear photo kadha.';
+        }
       } catch (err) {
-        stopScanner();
-        alert('Camera permission denied kinva camera available nahi.');
+        hint.innerText = '❌ Barcode read zala nahi. Ekach IMEI barcode zoom karun photo kadha.';
       }
     }
 
     function stopScanner() {
-      if (scanTimer) {
-        clearInterval(scanTimer);
-        scanTimer = null;
+      if (zxingReader) {
+        try { zxingReader.reset(); } catch (e) {}
+        zxingReader = null;
       }
       if (scanStream) {
         scanStream.getTracks().forEach(t => t.stop());
         scanStream = null;
       }
+      torchOn = false;
       document.getElementById('scannerModal').classList.add('hidden');
     }
 
@@ -918,7 +1030,6 @@
       btn.disabled = true;
       btn.innerText = '⏳ Creating Image...';
 
-      // Create an offscreen A4-proportioned clone so mobile screen never squeezes columns
       const cloneWrapper = document.createElement('div');
       cloneWrapper.style.position = 'fixed';
       cloneWrapper.style.left = '-9999px';
@@ -1043,7 +1154,6 @@
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     }
 
-    /* DELETE PROTECTION WITH DOUBLE CONFIRMATION */
     function deleteBillProtected(invNo, custName) {
       const step1 = confirm(`⚠️ Lock Alert: Bill #${invNo} (${custName}) delete karayche ahe ka?`);
       if (!step1) return;
