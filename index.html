@@ -43,22 +43,15 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
 
-    .topbar h1 {
-      font-size: 1.15rem;
-      letter-spacing: 0.5px;
-    }
-
-    .topbar p {
-      font-size: 0.72rem;
-      opacity: 0.9;
-    }
+    .topbar h1 { font-size: 1.15rem; letter-spacing: 0.5px; }
+    .topbar p { font-size: 0.72rem; opacity: 0.9; }
 
     .nav-tabs {
       display: flex;
       background: #fff;
       border-bottom: 1px solid var(--border);
       position: sticky;
-      top: 62px;
+      top: 60px;
       z-index: 99;
     }
 
@@ -81,11 +74,7 @@
       background: #fdf2f5;
     }
 
-    .container {
-      max-width: 900px;
-      margin: 16px auto;
-      padding: 0 12px;
-    }
+    .container { max-width: 900px; margin: 16px auto; padding: 0 12px; }
 
     .card {
       background: var(--card);
@@ -116,17 +105,8 @@
       gap: 12px;
     }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    label {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #374151;
-    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.78rem; font-weight: 600; color: #374151; }
 
     input, select {
       padding: 9px 10px;
@@ -135,11 +115,18 @@
       font-size: 0.9rem;
       outline: none;
       background: #fff;
+      width: 100%;
     }
 
     input:focus, select:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(139, 30, 63, 0.12);
+    }
+
+    .imei-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
 
     .item-box {
@@ -165,27 +152,30 @@
       border: none;
       border-radius: 6px;
       font-weight: 600;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       transition: 0.15s;
+      white-space: nowrap;
     }
 
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-secondary { background: var(--accent); color: #fff; }
     .btn-a5 { background: #0f766e; color: #fff; }
+    .btn-scan { background: #2563eb; color: #fff; padding: 9px 11px; font-size: 0.8rem; }
     .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); }
     .btn-whatsapp { background: #25D366; color: #fff; }
-    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 4px 10px; font-size: 0.78rem; }
+    .btn-share { background: #4f46e5; color: #fff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 5px 10px; font-size: 0.78rem; border: 1px solid #fecaca; }
 
     .action-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
       margin-top: 14px;
     }
 
@@ -200,11 +190,49 @@
       border-radius: 8px;
     }
 
-    .backup-bar .btn {
-      flex: 1;
-      min-width: 145px;
-      font-size: 0.8rem;
-      padding: 8px 10px;
+    .backup-bar .btn { flex: 1; min-width: 140px; font-size: 0.8rem; padding: 8px 10px; }
+
+    /* Camera Scanner Modal */
+    .scanner-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #38bdf8;
+      margin: 14px 0;
+      background: #000;
+    }
+
+    .scanner-box video {
+      width: 100%;
+      display: block;
+      max-height: 280px;
+      object-fit: cover;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 50%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
     }
 
     /* Invoice Preview Styling */
@@ -227,20 +255,8 @@
       gap: 10px;
     }
 
-    .shop-brand h2 {
-      color: var(--primary);
-      font-size: 1.5rem;
-      letter-spacing: 1px;
-      margin-bottom: 2px;
-    }
-
-    .shop-brand .sub {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.5px;
-    }
-
+    .shop-brand h2 { color: var(--primary); font-size: 1.5rem; letter-spacing: 1px; margin-bottom: 2px; }
+    .shop-brand .sub { font-size: 0.75rem; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
     .shop-addr {
       background: var(--primary);
       color: #fff;
@@ -251,10 +267,7 @@
       display: inline-block;
     }
 
-    .inv-meta {
-      text-align: right;
-    }
-
+    .inv-meta { text-align: right; }
     .tax-badge {
       background: #222;
       color: #fff;
@@ -265,11 +278,7 @@
       display: inline-block;
       margin-bottom: 6px;
     }
-
-    .inv-meta p {
-      font-size: 0.8rem;
-      margin: 2px 0;
-    }
+    .inv-meta p { font-size: 0.8rem; margin: 2px 0; }
 
     .cust-box {
       border: 1px solid #444;
@@ -281,28 +290,10 @@
       background: #fafafa;
     }
 
-    .inv-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 10px;
-    }
-
-    .inv-table th, .inv-table td {
-      border: 1px solid #444;
-      padding: 7px 8px;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .inv-table th {
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.8rem;
-    }
-
-    .inv-table td.num, .inv-table th.num {
-      text-align: right;
-    }
+    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    .inv-table th, .inv-table td { border: 1px solid #444; padding: 7px 8px; text-align: left; vertical-align: top; }
+    .inv-table th { background: var(--primary); color: #fff; font-size: 0.8rem; }
+    .inv-table td.num, .inv-table th.num { text-align: right; }
 
     .inv-bottom {
       display: grid;
@@ -312,34 +303,12 @@
       padding: 10px;
     }
 
-    .terms {
-      font-size: 0.7rem;
-      line-height: 1.4;
-    }
+    .terms { font-size: 0.7rem; line-height: 1.4; }
+    .terms strong { display: block; margin-bottom: 3px; font-size: 0.74rem; }
 
-    .terms strong {
-      display: block;
-      margin-bottom: 3px;
-      font-size: 0.74rem;
-    }
-
-    .totals-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .totals-table td {
-      border: 1px solid #444;
-      padding: 5px 8px;
-      font-size: 0.82rem;
-    }
-
-    .totals-table tr.grand td {
-      font-weight: 800;
-      font-size: 0.95rem;
-      background: #fdf2f5;
-      color: var(--primary);
-    }
+    .totals-table { width: 100%; border-collapse: collapse; }
+    .totals-table td { border: 1px solid #444; padding: 5px 8px; font-size: 0.82rem; }
+    .totals-table tr.grand td { font-weight: 800; font-size: 0.95rem; background: #fdf2f5; color: var(--primary); }
 
     .sign-area {
       margin-top: 24px;
@@ -359,122 +328,59 @@
       margin-bottom: 10px;
       background: #fff;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+      justify-content: flex-end;
     }
 
     .hidden { display: none !important; }
 
-    /* PRINT & PDF STYLES FOR A4 AND A5 */
     @media print {
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      body {
-        background: #fff;
-        padding: 0;
-        margin: 0;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .container {
-        max-width: 100%;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-      }
-      .card {
-        border: none;
-        box-shadow: none;
-        padding: 0;
-        margin: 0;
-      }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff; padding: 0; margin: 0; }
+      .no-print { display: none !important; }
+      .container { max-width: 100%; width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
 
-      /* A4 Print Layout */
-      body.print-a4 .invoice-paper {
-        border: 2px solid #000;
-        padding: 14px;
-        font-size: 12px;
-      }
-      body.print-a4 .inv-table td {
-        min-height: 120px;
-      }
-
-      /* A5 Compact Print Layout */
-      body.print-a5 .invoice-paper {
-        border: 1.5px solid #000;
-        padding: 8px 10px;
-        font-size: 9.5px;
-      }
-      body.print-a5 .inv-top-row {
-        padding-bottom: 5px;
-        margin-bottom: 6px;
-        gap: 4px;
-      }
-      body.print-a5 .shop-brand h2 {
-        font-size: 1.15rem;
-      }
-      body.print-a5 .shop-brand .sub {
-        font-size: 0.65rem;
-      }
-      body.print-a5 .shop-addr {
-        font-size: 0.62rem;
-        padding: 2px 6px;
-        margin-top: 3px;
-      }
-      body.print-a5 .tax-badge {
-        font-size: 0.68rem;
-        padding: 2px 7px;
-        margin-bottom: 3px;
-      }
-      body.print-a5 .inv-meta p {
-        font-size: 0.68rem;
-        margin: 1px 0;
-      }
-      body.print-a5 .cust-box {
-        padding: 4px 7px;
-        margin-bottom: 6px;
-        gap: 3px;
-        font-size: 0.72rem;
-      }
-      body.print-a5 .inv-table {
-        margin-bottom: 6px;
-      }
-      body.print-a5 .inv-table th,
-      body.print-a5 .inv-table td {
-        padding: 4px 5px;
-        font-size: 0.72rem;
-      }
-      body.print-a5 .inv-bottom {
-        padding: 6px;
-        gap: 8px;
-      }
-      body.print-a5 .terms {
-        font-size: 0.58rem;
-        line-height: 1.25;
-      }
-      body.print-a5 .terms strong {
-        font-size: 0.62rem;
-        margin-bottom: 1px;
-      }
-      body.print-a5 .totals-table td {
-        padding: 3px 5px;
-        font-size: 0.7rem;
-      }
-      body.print-a5 .totals-table tr.grand td {
-        font-size: 0.8rem;
-      }
-      body.print-a5 .sign-area {
-        margin-top: 10px;
-        font-size: 0.68rem;
-      }
+      body.print-a4 .invoice-paper { border: 2px solid #000; padding: 14px; font-size: 12px; }
+      body.print-a5 .invoice-paper { border: 1.5px solid #000; padding: 8px 10px; font-size: 9.5px; }
+      body.print-a5 .inv-top-row { padding-bottom: 5px; margin-bottom: 6px; gap: 4px; }
+      body.print-a5 .shop-brand h2 { font-size: 1.15rem; }
+      body.print-a5 .shop-brand .sub { font-size: 0.65rem; }
+      body.print-a5 .shop-addr { font-size: 0.62rem; padding: 2px 6px; margin-top: 3px; }
+      body.print-a5 .tax-badge { font-size: 0.68rem; padding: 2px 7px; margin-bottom: 3px; }
+      body.print-a5 .inv-meta p { font-size: 0.68rem; margin: 1px 0; }
+      body.print-a5 .cust-box { padding: 4px 7px; margin-bottom: 6px; gap: 3px; font-size: 0.72rem; }
+      body.print-a5 .inv-table { margin-bottom: 6px; }
+      body.print-a5 .inv-table th, body.print-a5 .inv-table td { padding: 4px 5px; font-size: 0.72rem; }
+      body.print-a5 .inv-bottom { padding: 6px; gap: 8px; }
+      body.print-a5 .terms { font-size: 0.58rem; line-height: 1.25; }
+      body.print-a5 .terms strong { font-size: 0.62rem; margin-bottom: 1px; }
+      body.print-a5 .totals-table td { padding: 3px 5px; font-size: 0.7rem; }
+      body.print-a5 .totals-table tr.grand td { font-size: 0.8rem; }
+      body.print-a5 .sign-area { margin-top: 10px; font-size: 0.68rem; }
     }
   </style>
-  <style id="dynamicPageStyle">
-    @page { size: A4 portrait; margin: 10mm; }
-  </style>
+  <style id="dynamicPageStyle">@page { size: A4 portrait; margin: 10mm; }</style>
 </head>
 <body class="print-a4">
+
+  <!-- IMEI BARCODE SCANNER MODAL -->
+  <div id="scannerModal" class="scanner-overlay hidden no-print">
+    <h3 style="font-size:1.05rem;">📷 Scan IMEI Barcode</h3>
+    <p id="scannerHint" style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Mobile box varil IMEI barcode camera samor dhara</p>
+    <div class="scanner-box">
+      <video id="scannerVideo" playsinline autoplay muted></video>
+      <div class="scan-line"></div>
+    </div>
+    <button class="btn btn-danger" style="padding:10px 20px; font-size:0.9rem;" onclick="stopScanner()">✖ Close Camera</button>
+  </div>
 
   <div class="topbar no-print">
     <div>
@@ -563,7 +469,7 @@
       <div class="card">
         <div class="card-title no-print">
           <span>3. Live Tax Invoice Preview</span>
-          <span style="color:var(--success); font-size:0.78rem;">A4 &amp; A5 PDF Print Ready</span>
+          <span style="color:var(--success); font-size:0.78rem;">A4 &amp; A5 PDF Ready</span>
         </div>
 
         <div class="invoice-paper" id="invoicePaper">
@@ -646,7 +552,8 @@
           <button class="btn btn-primary" onclick="saveBill()">💾 Save Bill</button>
           <button class="btn btn-secondary" onclick="printInvoice('A4')">🖨️ Print / PDF (A4)</button>
           <button class="btn btn-a5" onclick="printInvoice('A5')">📄 Print / PDF (A5)</button>
-          <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 Send on WhatsApp</button>
+          <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp</button>
+          <button class="btn btn-share" onclick="directShare()">📤 Direct Share</button>
         </div>
       </div>
     </div>
@@ -661,8 +568,8 @@
 
         <div class="backup-bar">
           <button class="btn btn-primary" onclick="downloadBackup()">⬇️ Download Full Backup</button>
-          <button class="btn btn-whatsapp" onclick="backupToWhatsApp()">📲 WhatsApp All Bills Summary</button>
-          <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup File</button>
+          <button class="btn btn-whatsapp" onclick="backupToWhatsApp()">📲 WhatsApp All Bills</button>
+          <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup</button>
           <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)" />
         </div>
 
@@ -674,6 +581,9 @@
   <script>
     const STORAGE_KEY = 'cell_city_bills_v2';
     let items = [];
+    let scanStream = null;
+    let scanTimer = null;
+    let activeScanIndex = null;
 
     function getBills() {
       const data = localStorage.getItem(STORAGE_KEY);
@@ -692,6 +602,69 @@
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
+    /* IMEI BARCODE CAMERA SCANNER */
+    async function startScanner(index) {
+      activeScanIndex = index;
+      const modal = document.getElementById('scannerModal');
+      const video = document.getElementById('scannerVideo');
+      const hint = document.getElementById('scannerHint');
+
+      if (!('BarcodeDetector' in window)) {
+        const manualCode = prompt('Ya browser madhe direct camera barcode scanner supported nahi. IMEI barcode scanner gun ne scan kara kinva ithe paste kara:');
+        if (manualCode) {
+          items[index].imei = manualCode.trim();
+          renderItemsForm();
+          updatePreview();
+        }
+        return;
+      }
+
+      try {
+        modal.classList.remove('hidden');
+        hint.innerText = 'Mobile box varil IMEI barcode camera samor dhara...';
+        scanStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' }
+        });
+        video.srcObject = scanStream;
+
+        const detector = new BarcodeDetector({
+          formats: ['code_128', 'ean_13', 'code_39', 'itf', 'qr_code']
+        });
+
+        scanTimer = setInterval(async () => {
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            try {
+              const barcodes = await detector.detect(video);
+              if (barcodes.length > 0) {
+                const code = barcodes[0].rawValue.trim();
+                if (code) {
+                  items[activeScanIndex].imei = code;
+                  stopScanner();
+                  renderItemsForm();
+                  updatePreview();
+                }
+              }
+            } catch (e) {}
+          }
+        }, 350);
+      } catch (err) {
+        stopScanner();
+        alert('Camera permission denied kinva camera उपलब्ध nahi.');
+      }
+    }
+
+    function stopScanner() {
+      if (scanTimer) {
+        clearInterval(scanTimer);
+        scanTimer = null;
+      }
+      if (scanStream) {
+        scanStream.getTracks().forEach(t => t.stop());
+        scanStream = null;
+      }
+      document.getElementById('scannerModal').classList.add('hidden');
+    }
+
     function printInvoice(size) {
       const styleTag = document.getElementById('dynamicPageStyle');
       if (size === 'A5') {
@@ -703,9 +676,7 @@
         document.body.classList.add('print-a4');
         styleTag.innerHTML = '@page { size: A4 portrait; margin: 10mm; }';
       }
-      setTimeout(() => {
-        window.print();
-      }, 120);
+      setTimeout(() => { window.print(); }, 120);
     }
 
     function addItem(data = null) {
@@ -755,7 +726,10 @@
             </div>
             <div class="form-group">
               <label>IMEI No.</label>
-              <input type="text" value="${item.imei}" oninput="updateItemField(${idx}, 'imei', this.value)" />
+              <div class="imei-group">
+                <input type="text" value="${item.imei}" oninput="updateItemField(${idx}, 'imei', this.value)" />
+                <button type="button" class="btn btn-scan" onclick="startScanner(${idx})" title="Scan IMEI Barcode">📷 Scan</button>
+              </div>
             </div>
             <div class="form-group">
               <label>Battery No.</label>
@@ -883,6 +857,7 @@
       const bills = getBills();
       const existingIdx = bills.findIndex(b => b.invNo === billObj.invNo);
       if (existingIdx >= 0) {
+        if (!confirm(`Bill #${billObj.invNo} aadhi pasun save ahe. Update karayche ka?`)) return;
         bills[existingIdx] = billObj;
       } else {
         bills.unshift(billObj);
@@ -891,11 +866,8 @@
       alert(`Bill #${billObj.invNo} saved successfully!`);
     }
 
-    function shareWhatsApp() {
+    function buildPlainTextReceipt() {
       const custName = document.getElementById('custName').value.trim() || 'Customer';
-      let phone = document.getElementById('custMobile').value.replace(/\D/g, '');
-      if (phone.length === 10) phone = '91' + phone;
-
       const invNo = document.getElementById('invNo').value;
       const date = formatDateDisplay(document.getElementById('invDate').value);
       const totals = calculateTotals();
@@ -904,24 +876,45 @@
         const q = parseFloat(it.qty) || 0;
         const r = parseFloat(it.rate) || 0;
         return `${i + 1}. ${it.model || 'Item'}${it.imei ? ' (IMEI: ' + it.imei + ')' : ''} - ₹${(q * r).toLocaleString('en-IN')}`;
-      }).join('%0A');
+      }).join('\n');
 
-      const msg = `*CELL CITY - TAX INVOICE*%0A` +
-        `Shop No. 49, Shankeshwar Arcade, Ratnagiri%0A` +
-        `------------------------%0A` +
-        `*Bill No:* #${invNo}%0A` +
-        `*Date:* ${date}%0A` +
-        `*Customer:* ${custName}%0A` +
-        `------------------------%0A` +
-        `${itemLines}%0A` +
-        `------------------------%0A` +
-        `*Taxable:* ₹${totals.subTotal.toFixed(2)}%0A` +
-        `*CGST + SGST:* ₹${(totals.cgst + totals.sgst).toFixed(2)}%0A` +
-        `*Total Amount:* ₹${Math.round(totals.grandTotal).toLocaleString('en-IN')}%0A` +
+      return `*CELL CITY - TAX INVOICE*\n` +
+        `Shop No. 49, Shankeshwar Arcade, Ratnagiri\n` +
+        `------------------------\n` +
+        `*Bill No:* #${invNo}\n` +
+        `*Date:* ${date}\n` +
+        `*Customer:* ${custName}\n` +
+        `------------------------\n` +
+        `${itemLines}\n` +
+        `------------------------\n` +
+        `*Taxable:* ₹${totals.subTotal.toFixed(2)}\n` +
+        `*CGST + SGST:* ₹${(totals.cgst + totals.sgst).toFixed(2)}\n` +
+        `*Total Amount:* ₹${Math.round(totals.grandTotal).toLocaleString('en-IN')}\n` +
         `Thank you for shopping at CELL CITY!`;
+    }
 
+    function shareWhatsApp() {
+      let phone = document.getElementById('custMobile').value.replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+      const msg = encodeURIComponent(buildPlainTextReceipt());
       const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
       window.open(url, '_blank');
+    }
+
+    /* DIRECT NATIVE SHARE (MOBILE SHARE SHEET) */
+    async function directShare() {
+      const text = buildPlainTextReceipt();
+      const invNo = document.getElementById('invNo').value;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `CELL CITY Invoice #${invNo}`,
+            text: text
+          });
+        } catch (err) {}
+      } else {
+        shareWhatsApp();
+      }
     }
 
     function downloadBackup() {
@@ -982,6 +975,21 @@
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     }
 
+    /* DELETE PROTECTION WITH DOUBLE CONFIRMATION */
+    function deleteBillProtected(invNo, custName) {
+      const step1 = confirm(`⚠️ Lock Alert: Bill #${invNo} (${custName}) delete karayche ahe ka?`);
+      if (!step1) return;
+      const step2 = prompt(`Bill #${invNo} कायमचे delete karnyasathi box madhe DELETE type kara:`);
+      if (step2 !== 'DELETE') {
+        alert('Bill delete cancel zale. Tumcha bill surakshit ahe.');
+        return;
+      }
+      const bills = getBills().filter(b => b.invNo !== invNo);
+      setBills(bills);
+      renderHistory();
+      alert(`Bill #${invNo} delete zale.`);
+    }
+
     function switchTab(tab) {
       document.getElementById('tabCreate').classList.toggle('active', tab === 'create');
       document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
@@ -1018,8 +1026,11 @@
             <div style="font-size:0.78rem; color:var(--primary); margin-top:2px;">${bill.items.map(i => i.model).filter(Boolean).join(', ')}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">₹${total.toLocaleString('en-IN')}</div>
-            <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="loadBill('${bill.invNo}')">Open</button>
+            <div style="font-weight:700; font-size:0.95rem;">₹${total.toLocaleString('en-IN')}</div>
+            <div class="history-actions">
+              <button class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="loadBill('${bill.invNo}')">Open</button>
+              <button class="btn btn-danger" onclick="deleteBillProtected('${bill.invNo}', '${bill.custName.replace(/'/g, "\\'")}')">🔒 Delete</button>
+            </div>
           </div>
         `;
         list.appendChild(div);
