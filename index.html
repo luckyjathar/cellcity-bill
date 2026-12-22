@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CELL CITY - Tax Invoice & Billing App</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --primary: #8b1e3f;
@@ -152,20 +153,20 @@
       border: none;
       border-radius: 6px;
       font-weight: 600;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       transition: 0.15s;
       white-space: nowrap;
     }
 
+    .btn:disabled { opacity: 0.65; cursor: wait; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-secondary { background: var(--accent); color: #fff; }
-    .btn-a5 { background: #0f766e; color: #fff; }
     .btn-scan { background: #2563eb; color: #fff; padding: 9px 11px; font-size: 0.8rem; }
     .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); }
     .btn-whatsapp { background: #25D366; color: #fff; }
@@ -174,7 +175,7 @@
 
     .action-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 8px;
       margin-top: 14px;
     }
@@ -347,29 +348,11 @@
       .no-print { display: none !important; }
       .container { max-width: 100%; width: 100%; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-
-      body.print-a4 .invoice-paper { border: 2px solid #000; padding: 14px; font-size: 12px; }
-      body.print-a5 .invoice-paper { border: 1.5px solid #000; padding: 8px 10px; font-size: 9.5px; }
-      body.print-a5 .inv-top-row { padding-bottom: 5px; margin-bottom: 6px; gap: 4px; }
-      body.print-a5 .shop-brand h2 { font-size: 1.15rem; }
-      body.print-a5 .shop-brand .sub { font-size: 0.65rem; }
-      body.print-a5 .shop-addr { font-size: 0.62rem; padding: 2px 6px; margin-top: 3px; }
-      body.print-a5 .tax-badge { font-size: 0.68rem; padding: 2px 7px; margin-bottom: 3px; }
-      body.print-a5 .inv-meta p { font-size: 0.68rem; margin: 1px 0; }
-      body.print-a5 .cust-box { padding: 4px 7px; margin-bottom: 6px; gap: 3px; font-size: 0.72rem; }
-      body.print-a5 .inv-table { margin-bottom: 6px; }
-      body.print-a5 .inv-table th, body.print-a5 .inv-table td { padding: 4px 5px; font-size: 0.72rem; }
-      body.print-a5 .inv-bottom { padding: 6px; gap: 8px; }
-      body.print-a5 .terms { font-size: 0.58rem; line-height: 1.25; }
-      body.print-a5 .terms strong { font-size: 0.62rem; margin-bottom: 1px; }
-      body.print-a5 .totals-table td { padding: 3px 5px; font-size: 0.7rem; }
-      body.print-a5 .totals-table tr.grand td { font-size: 0.8rem; }
-      body.print-a5 .sign-area { margin-top: 10px; font-size: 0.68rem; }
+      .invoice-paper { border: 2px solid #000; padding: 14px; font-size: 12px; }
     }
   </style>
-  <style id="dynamicPageStyle">@page { size: A4 portrait; margin: 10mm; }</style>
 </head>
-<body class="print-a4">
+<body>
 
   <!-- IMEI BARCODE SCANNER MODAL -->
   <div id="scannerModal" class="scanner-overlay hidden no-print">
@@ -469,7 +452,7 @@
       <div class="card">
         <div class="card-title no-print">
           <span>3. Live Tax Invoice Preview</span>
-          <span style="color:var(--success); font-size:0.78rem;">A4 &amp; A5 PDF Ready</span>
+          <span style="color:var(--success); font-size:0.78rem;">Print &amp; Image Share Ready</span>
         </div>
 
         <div class="invoice-paper" id="invoicePaper">
@@ -550,10 +533,9 @@
 
         <div class="action-bar no-print">
           <button class="btn btn-primary" onclick="saveBill()">💾 Save Bill</button>
-          <button class="btn btn-secondary" onclick="printInvoice('A4')">🖨️ Print / PDF (A4)</button>
-          <button class="btn btn-a5" onclick="printInvoice('A5')">📄 Print / PDF (A5)</button>
-          <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp</button>
-          <button class="btn btn-share" onclick="directShare()">📤 Direct Share</button>
+          <button class="btn btn-secondary" onclick="window.print()">🖨️ Print</button>
+          <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp Text</button>
+          <button class="btn btn-share" id="btnShareImg" onclick="shareBillImage()">📤 Direct Share (Image)</button>
         </div>
       </div>
     </div>
@@ -649,7 +631,7 @@
         }, 350);
       } catch (err) {
         stopScanner();
-        alert('Camera permission denied kinva camera उपलब्ध nahi.');
+        alert('Camera permission denied kinva camera available nahi.');
       }
     }
 
@@ -663,20 +645,6 @@
         scanStream = null;
       }
       document.getElementById('scannerModal').classList.add('hidden');
-    }
-
-    function printInvoice(size) {
-      const styleTag = document.getElementById('dynamicPageStyle');
-      if (size === 'A5') {
-        document.body.classList.remove('print-a4');
-        document.body.classList.add('print-a5');
-        styleTag.innerHTML = '@page { size: A5 portrait; margin: 6mm; }';
-      } else {
-        document.body.classList.remove('print-a5');
-        document.body.classList.add('print-a4');
-        styleTag.innerHTML = '@page { size: A4 portrait; margin: 10mm; }';
-      }
-      setTimeout(() => { window.print(); }, 120);
     }
 
     function addItem(data = null) {
@@ -901,19 +869,65 @@
       window.open(url, '_blank');
     }
 
-    /* DIRECT NATIVE SHARE (MOBILE SHARE SHEET) */
-    async function directShare() {
-      const text = buildPlainTextReceipt();
-      const invNo = document.getElementById('invNo').value;
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: `CELL CITY Invoice #${invNo}`,
-            text: text
-          });
-        } catch (err) {}
-      } else {
-        shareWhatsApp();
+    /* DIRECT SHARE AS PNG IMAGE */
+    async function shareBillImage() {
+      const btn = document.getElementById('btnShareImg');
+      const paper = document.getElementById('invoicePaper');
+      const invNo = document.getElementById('invNo').value.trim() || 'Invoice';
+      const custName = document.getElementById('custName').value.trim() || 'Customer';
+
+      if (typeof html2canvas === 'undefined') {
+        alert('Internet connection check kara (Image generator load zale nahi).');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = '⏳ Creating Image...';
+
+      try {
+        const canvas = await html2canvas(paper, {
+          scale: 2.5,
+          backgroundColor: '#ffffff',
+          useCORS: true
+        });
+
+        canvas.toBlob(async (blob) => {
+          btn.disabled = false;
+          btn.innerText = '📤 Direct Share (Image)';
+
+          if (!blob) {
+            alert('Image tayar karnyat adchan aali.');
+            return;
+          }
+
+          const fileName = `CELL_CITY_Bill_${invNo}.png`;
+          const file = new File([blob], fileName, { type: 'image/png' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: `CELL CITY Invoice #${invNo}`,
+                text: `Tax Invoice #${invNo} - ${custName}`
+              });
+            } catch (err) {}
+          } else {
+            // Desktop / unsupported browser fallback: Download PNG image
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('Tumchya browser madhe direct file share supported nahi, mhanun Bill Image download keli ahe!');
+          }
+        }, 'image/png');
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '📤 Direct Share (Image)';
+        alert('Error creating bill image.');
       }
     }
 
@@ -979,7 +993,7 @@
     function deleteBillProtected(invNo, custName) {
       const step1 = confirm(`⚠️ Lock Alert: Bill #${invNo} (${custName}) delete karayche ahe ka?`);
       if (!step1) return;
-      const step2 = prompt(`Bill #${invNo} कायमचे delete karnyasathi box madhe DELETE type kara:`);
+      const step2 = prompt(`Bill #${invNo} kayamche delete karnyasathi box madhe DELETE type kara:`);
       if (step2 !== 'DELETE') {
         alert('Bill delete cancel zale. Tumcha bill surakshit ahe.');
         return;
