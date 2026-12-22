@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Multi-Firm Tax Invoice & Billing App</title>
+  <title>CELL CITY - Tax Invoice & Billing App</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -498,7 +498,7 @@
   <div id="firmModalOverlay" class="firm-overlay no-print">
     <div class="firm-modal">
       <h2>🏪 Firm / Shop Nivad (Select Firm)</h2>
-      <p class="desc">Bill banavnyasathi khalilpaiki firm select kara kinva navin firm add kara:</p>
+      <p class="desc">Bill banavnyasathi firm select kara kinva navin firm add kara:</p>
 
       <div id="firmListContainer"></div>
 
@@ -763,7 +763,7 @@
 
   <script>
     const STORAGE_KEY = 'cell_city_bills_v2';
-    const FIRMS_KEY = 'billing_firms_v1';
+    const FIRMS_KEY = 'billing_firms_v2';
 
     const DEFAULT_FIRMS = [
       {
@@ -773,24 +773,6 @@
         addr: 'Shop No. 49, Shankeshwar Arcade, Athawada Bazar, Ratnagiri 415 612',
         phone: 'AFZAL: 9960171047 / 7020431772',
         gst: '27BABPM0657D2ZZ',
-        city: 'Ratnagiri'
-      },
-      {
-        id: 'ss_mobiles',
-        name: 'SS MOBILES',
-        sub: 'MOBILE SALES, SERVICE & ACCESSORIES',
-        addr: 'Ratnagiri, Maharashtra 415 612',
-        phone: 'Contact: -',
-        gst: '-',
-        city: 'Ratnagiri'
-      },
-      {
-        id: 'moraya_mobiles',
-        name: 'MORAYA MOBILES & ELECTRONICS',
-        sub: 'MOBILE & ELECTRONICS SHOWROOM',
-        addr: 'Ratnagiri, Maharashtra 415 612',
-        phone: 'Contact: -',
-        gst: '-',
         city: 'Ratnagiri'
       }
     ];
@@ -1419,7 +1401,7 @@
       const a = document.createElement('a');
       const today = new Date().toISOString().split('T')[0];
       a.href = url;
-      a.download = `All_Firms_Bills_Backup_${today}.json`;
+      a.download = `CELL_CITY_Bills_Backup_${today}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1461,7 +1443,7 @@
         return `${idx + 1}) [${b.firmName || 'CELL CITY'}] #${b.invNo} | ${formatDateDisplay(b.date)} | ${b.custName} | ₹${tot.toLocaleString('en-IN')}`;
       }).join('%0A');
 
-      const msg = `*ALL FIRMS BILLS BACKUP (${bills.length} Bills)*%0A------------------------%0A${lines}`;
+      const msg = `*BILLS BACKUP (${bills.length} Bills)*%0A------------------------%0A${lines}`;
       window.open(`https://wa.me/?text=${msg}`, '_blank');
     }
 
