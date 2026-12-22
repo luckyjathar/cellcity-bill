@@ -588,27 +588,27 @@
         <div class="grid">
           <div class="form-group">
             <label>Invoice No.</label>
-            <input type="text" id="invNo" value="25051" oninput="updatePreview()" />
+            <input type="text" id="invNo" value="25051" oninput="onFormEdited()" />
           </div>
           <div class="form-group">
             <label>Date</label>
-            <input type="date" id="invDate" oninput="updatePreview()" />
+            <input type="date" id="invDate" oninput="onFormEdited()" />
           </div>
           <div class="form-group">
             <label>Customer Name *</label>
-            <input type="text" id="custName" value="" oninput="updatePreview()" />
+            <input type="text" id="custName" value="" oninput="onFormEdited()" />
           </div>
           <div class="form-group">
             <label>Mobile Number *</label>
-            <input type="tel" id="custMobile" value="" oninput="updatePreview()" />
+            <input type="tel" id="custMobile" value="" oninput="onFormEdited()" />
           </div>
           <div class="form-group">
             <label>Customer GST No.</label>
-            <input type="text" id="custGst" value="" oninput="updatePreview()" />
+            <input type="text" id="custGst" value="" oninput="onFormEdited()" />
           </div>
           <div class="form-group">
             <label>Payment Mode</label>
-            <select id="payMode" onchange="updatePreview()">
+            <select id="payMode" onchange="onFormEdited()">
               <option value="Cash">Cash</option>
               <option value="UPI / GPay / PhonePe">UPI / GPay / PhonePe</option>
               <option value="Card">Card</option>
@@ -628,7 +628,7 @@
         <div class="grid" style="margin-top:10px;">
           <div class="form-group">
             <label>GST Calculation Mode (Auto CGST &amp; SGST)</label>
-            <select id="gstMode" onchange="updatePreview()">
+            <select id="gstMode" onchange="onFormEdited()">
               <option value="inclusive">GST Included in Rate (Auto Split)</option>
               <option value="exclusive">Add Extra GST on Rate</option>
               <option value="none">No GST (0%)</option>
@@ -636,7 +636,7 @@
           </div>
           <div class="form-group">
             <label>GST Rate (%)</label>
-            <select id="gstPercent" onchange="updatePreview()">
+            <select id="gstPercent" onchange="onFormEdited()">
               <option value="18" selected>18% (9% CGST + 9% SGST)</option>
               <option value="12">12% (6% CGST + 6% SGST)</option>
               <option value="5">5% (2.5% CGST + 2.5% SGST)</option>
@@ -645,13 +645,17 @@
             </select>
           </div>
         </div>
+
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" style="width:100%; padding:12px; font-size:0.95rem;" onclick="saveBill()">💾 Save Bill &amp; Show Invoice</button>
+        </div>
       </div>
 
-      <!-- LIVE INVOICE PREVIEW -->
-      <div class="card">
+      <!-- LIVE INVOICE PREVIEW (HIDDEN UNTIL BILL IS SAVED) -->
+      <div class="card hidden" id="previewCard">
         <div class="card-title no-print">
-          <span>3. Live Tax Invoice Preview (<span id="previewFirmTag">CELL CITY</span>)</span>
-          <span style="color:var(--success); font-size:0.78rem;">Print &amp; Direct Image Ready</span>
+          <span>3. Tax Invoice Preview (<span id="previewFirmTag">CELL CITY</span>)</span>
+          <span style="color:var(--success); font-size:0.78rem;">✓ Saved • Print &amp; Share Ready</span>
         </div>
 
         <div class="preview-scroll">
@@ -733,7 +737,6 @@
         </div>
 
         <div class="action-bar no-print">
-          <button class="btn btn-primary" onclick="saveBill()">💾 Save Bill</button>
           <button class="btn btn-secondary" onclick="window.print()">🖨️ Print</button>
           <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp Text</button>
           <button class="btn btn-share" id="btnShareImg" onclick="shareBillImage()">📤 Direct Share</button>
@@ -783,6 +786,24 @@
     let activeScanIndex = null;
     let torchOn = false;
     let nativeBarcodeTimer = null;
+    let isBillSaved = false;
+
+    function hidePreviewUntilSaved() {
+      isBillSaved = false;
+      document.getElementById('previewCard').classList.add('hidden');
+    }
+
+    function showSavedPreview() {
+      isBillSaved = true;
+      updatePreview();
+      const card = document.getElementById('previewCard');
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function onFormEdited() {
+      hidePreviewUntilSaved();
+    }
 
     /* FIRM MANAGEMENT */
     function getFirms() {
@@ -832,6 +853,7 @@
       if (!found) return;
       activeFirm = found;
       applyFirmToUI();
+      hidePreviewUntilSaved();
       document.getElementById('firmModalOverlay').classList.add('hidden');
     }
 
@@ -1067,7 +1089,7 @@
       items[activeScanIndex].imei = imei;
       stopScanner();
       renderItemsForm();
-      updatePreview();
+      hidePreviewUntilSaved();
     }
 
     function stopScanner() {
@@ -1094,7 +1116,7 @@
         rate: ''
       });
       renderItemsForm();
-      updatePreview();
+      hidePreviewUntilSaved();
     }
 
     function removeItem(index) {
@@ -1104,12 +1126,12 @@
       }
       items.splice(index, 1);
       renderItemsForm();
-      updatePreview();
+      hidePreviewUntilSaved();
     }
 
     function updateItemField(index, field, value) {
       items[index][field] = value;
-      updatePreview();
+      hidePreviewUntilSaved();
     }
 
     function renderItemsForm() {
@@ -1269,7 +1291,7 @@
         bills.unshift(billObj);
       }
       setBills(bills);
-      alert(`Bill #${billObj.invNo} (${billObj.firmName}) saved successfully!`);
+      showSavedPreview();
     }
 
     function buildPlainTextReceipt() {
@@ -1300,6 +1322,10 @@
     }
 
     function shareWhatsApp() {
+      if (!isBillSaved) {
+        alert('Krupaya aadhi bill Save kara.');
+        return;
+      }
       let phone = document.getElementById('custMobile').value.replace(/\D/g, '');
       if (phone.length === 10) phone = '91' + phone;
       const msg = encodeURIComponent(buildPlainTextReceipt());
@@ -1309,6 +1335,10 @@
 
     /* DIRECT SHARE AS EXACT PRINT-STYLE PNG IMAGE */
     async function shareBillImage() {
+      if (!isBillSaved) {
+        alert('Krupaya aadhi bill Save kara.');
+        return;
+      }
       const btn = document.getElementById('btnShareImg');
       const paper = document.getElementById('invoicePaper');
       const invNo = document.getElementById('invNo').value.trim() || 'Invoice';
@@ -1534,8 +1564,8 @@
       items = JSON.parse(JSON.stringify(bill.items));
 
       renderItemsForm();
-      updatePreview();
       switchTab('create');
+      showSavedPreview();
     }
 
     function resetNewBill() {
@@ -1548,6 +1578,7 @@
       document.getElementById('custGst').value = '';
       items = [];
       addItem();
+      hidePreviewUntilSaved();
       switchTab('create');
     }
 
