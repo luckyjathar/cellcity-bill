@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CELL CITY - Smart Billing & Business Suite</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --primary: #8b1e3f;
+      --primary-dark: #68142e;
+      --accent: #1d3557;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+      gap: 8px;
+    }
+
+    .topbar h1 { font-size: 1.1rem; letter-spacing: 0.4px; }
+    .topbar p { font-size: 0.7rem; opacity: 0.9; }
+    .topbar-btns { display: flex; gap: 6px; align-items: center; }
+
+    /* 6-MODULE NAVIGATION GRID */
+    .module-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #fff;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 99;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .mod-btn {
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .mod-btn .m-title {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .mod-btn .m-sub {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mod-btn.active {
+      border-color: var(--primary);
+      background: #fdf2f5;
+    }
+
+    .mod-btn.active .m-title { color: var(--primary); }
+
+    .container { max-width: 920px; margin: 14px auto; padding: 0 10px; }
+
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.76rem; font-weight: 600; color: #334155; }
+
+    input, select {
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      background: #fff;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(139, 30, 63, 0.12);
+    }
+
+    .imei-group { display: flex; gap: 6px; align-items: center; }
+
+    .item-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .btn {
+      padding: 9px 13px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:disabled { opacity: 0.65; cursor: wait; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--accent); color: #fff; }
+    .btn-scan { background: #2563eb; color: #fff; padding: 9px 10px; font-size: 0.78rem; }
+    .btn-outline { background: #fff; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-whatsapp { background: #25D366; color: #fff; }
+    .btn-share { background: #4f46e5; color: #fff; }
+    .btn-danger { background: #fee2e2; color: var(--danger); padding: 5px 9px; font-size: 0.76rem; border: 1px solid #fecaca; }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* KPI STAT CARDS */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .stat-box small { font-size: 0.72rem; color: var(--muted); display: block; }
+    .stat-box strong { font-size: 1.1rem; color: var(--accent); display: block; margin-top: 2px; }
+    .stat-box.green strong { color: var(--success); }
+    .stat-box.red strong { color: var(--danger); }
+
+    /* DATA TABLE */
+    .data-table-wrap { width: 100%; overflow-x: auto; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .data-table th, .data-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .data-table th { background: #f1f5f9; color: var(--accent); font-weight: 700; }
+
+    /* FIRM SELECTOR STARTUP MODAL */
+    .firm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .firm-modal {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .firm-modal h2 { color: var(--primary); font-size: 1.15rem; margin-bottom: 4px; }
+    .firm-modal p.desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+
+    .firm-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .firm-card.selected, .firm-card:hover { border-color: var(--primary); background: #fdf2f5; }
+    .firm-card h4 { font-size: 0.96rem; color: var(--accent); margin-bottom: 2px; }
+    .firm-card small { display: block; font-size: 0.74rem; color: #475569; line-height: 1.35; }
+    .add-firm-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+
+    /* Camera & OCR Scanner Modal */
+    .scanner-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.95);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .scanner-box {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #38bdf8;
+      margin: 10px 0;
+      background: #000;
+    }
+
+    .scanner-box video { width: 100%; display: block; max-height: 250px; object-fit: cover; }
+    .scan-guide {
+      position: absolute;
+      left: 8%; right: 8%; top: 30%; bottom: 30%;
+      border: 2px dashed #22c55e;
+      border-radius: 6px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.4);
+      pointer-events: none;
+    }
+    .zoom-row { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 340px; margin-bottom: 10px; font-size: 0.8rem; }
+    .scan-controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .imei-choices { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+
+    /* Invoice Preview Styling */
+    .preview-scroll { width: 100%; overflow-x: auto; }
+    .invoice-paper {
+      background: #fff;
+      border: 2px solid #222;
+      padding: 18px;
+      color: #111;
+      font-size: 0.85rem;
+      min-width: 680px;
+    }
+
+    .inv-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .shop-brand h2 { color: var(--primary); font-size: 1.55rem; letter-spacing: 1px; margin-bottom: 2px; }
+    .shop-brand .sub { font-size: 0.76rem; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+    .shop-addr {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      margin-top: 5px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .inv-meta { text-align: right; white-space: nowrap; }
+    .tax-badge {
+      background: #222;
+      color: #fff;
+      padding: 3px 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .inv-meta p { font-size: 0.82rem; margin: 2px 0; }
+
+    .cust-box {
+      border: 1px solid #444;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #fafafa;
+    }
+
+    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; table-layout: auto; }
+    .inv-table th, .inv-table td { border: 1px solid #444; padding: 7px 9px; text-align: left; vertical-align: top; }
+    .inv-table th { background: var(--primary); color: #fff; font-size: 0.8rem; }
+    .inv-table th.fit, .inv-table td.fit { width: 1%; white-space: nowrap; }
+    .inv-table td.num, .inv-table th.num { text-align: right; }
+    .inv-table td.particulars-col { width: auto; word-break: break-word; }
+
+    .inv-bottom {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+      border: 1px solid #444;
+      padding: 10px;
+    }
+
+    .terms { font-size: 0.71rem; line-height: 1.4; }
+    .terms strong { display: block; margin-bottom: 3px; font-size: 0.75rem; }
+
+    .totals-table { width: 100%; border-collapse: collapse; }
+    .totals-table td { border: 1px solid #444; padding: 5px 8px; font-size: 0.82rem; white-space: nowrap; }
+    .totals-table tr.grand td { font-weight: 800; font-size: 0.96rem; background: #fdf2f5; color: var(--primary); }
+
+    .sign-area {
+      margin-top: 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 0.78rem;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 9px;
+      background: #fff;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .backup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .backup-bar .btn { flex: 1; min-width: 135px; font-size: 0.8rem; padding: 8px 10px; }
+    .hidden { display: none !important; }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff; padding: 0; margin: 0; }
+      .no-print { display: none !important; }
+      .container { max-width: 100%; width: 100%; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .preview-scroll { overflow: visible; }
+      .invoice-paper { border: 2px solid #000; padding: 16px; font-size: 12px; width: 100%; min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FIRM SELECTION MODAL (OPENS ON STARTUP) -->
+  <div id="firmModalOverlay" class="firm-overlay no-print">
+    <div class="firm-modal">
+      <h2>🏪 Firm / Shop Nivad (Select Firm)</h2>
+      <p class="desc">Bill banavnyasathi firm select kara kinva navin firm add kara:</p>
+      <div id="firmListContainer"></div>
+      <div class="add-firm-box">
+        <button type="button" class="btn btn-outline" style="width:100%;" onclick="toggleNewFirmForm()">+ Add New Firm / Shop</button>
+        <div id="newFirmForm" class="hidden" style="margin-top:12px;">
+          <div class="grid">
+            <div class="form-group"><label>Firm / Shop Name *</label><input type="text" id="nfName" /></div>
+            <div class="form-group"><label>Tagline / Subtitle</label><input type="text" id="nfSub" value="MOBILE SALES, SERVICE & ACCESSORIES" /></div>
+            <div class="form-group"><label>Shop Address *</label><input type="text" id="nfAddr" /></div>
+            <div class="form-group"><label>Contact Label &amp; Phone *</label><input type="text" id="nfPhone" /></div>
+            <div class="form-group"><label>GST TIN No.</label><input type="text" id="nfGst" /></div>
+            <div class="form-group"><label>Jurisdiction City</label><input type="text" id="nfCity" value="Ratnagiri" /></div>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="saveNewFirm()">Save &amp; Select Firm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DUAL BARCODE + OCR 15-DIGIT IMEI SCANNER MODAL -->
+  <div id="scannerModal" class="scanner-overlay hidden no-print">
+    <h3 style="font-size:1.05rem;">📷 Scan Box IMEI Number</h3>
+    <p id="scannerHint" style="font-size:0.8rem; color:#cbd5e1; margin-top:4px;">Box varil IMEI numbers hirvya box madhe gheun "📸 Read IMEI" daba</p>
+    <div class="scanner-box">
+      <video id="scannerVideo" playsinline autoplay muted></video>
+      <div class="scan-guide"></div>
+    </div>
+    <div class="zoom-row">
+      <span>Zoom:</span>
+      <input type="range" id="zoomSlider" min="1" max="3" step="0.2" value="1.4" oninput="applyZoom(this.value)" />
+      <span id="zoomVal">1.4x</span>
+    </div>
+    <div class="scan-controls">
+      <button type="button" class="btn btn-whatsapp" id="btnReadImei" onclick="captureAndReadImei()">📸 Read IMEI</button>
+      <button type="button" class="btn btn-scan" onclick="toggleTorch()">🔦 Flash</button>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('nativeCamInput').click()">📱 Phone Camera</button>
+      <button type="button" class="btn btn-danger" style="padding:10px 14px; font-size:0.85rem;" onclick="stopScanner()">✖ Close</button>
+    </div>
+    <div id="imeiChoices" class="imei-choices"></div>
+    <input type="file" id="nativeCamInput" accept="image/*" capture="environment" class="hidden" onchange="scanFromNativePhoto(event)" />
+  </div>
+
+  <!-- TOP HEADER -->
+  <div class="topbar no-print">
+    <div>
+      <h1 id="topFirmName">CELL CITY</h1>
+      <p id="topFirmSub">Mobile Sales, Service &amp; Accessories • Ratnagiri</p>
+    </div>
+    <div class="topbar-btns">
+      <button class="btn btn-outline" style="padding:6px 9px; font-size:0.75rem;" onclick="openFirmSelector()">🔄 Firm</button>
+      <button class="btn btn-outline" style="padding:6px 9px; font-size:0.75rem;" onclick="resetNewBill()">+ New Bill</button>
+    </div>
+  </div>
+
+  <!-- 6-MODULE NAVIGATION BAR -->
+  <div class="module-nav no-print">
+    <button class="mod-btn active" id="nav-billing" onclick="switchModule('billing')">
+      <span class="m-title">🧾 Smart Billing</span>
+      <span class="m-sub">PDF बिल तयार करा</span>
+    </button>
+    <button class="mod-btn" id="nav-udhaari" onclick="switchModule('udhaari')">
+      <span class="m-title">📒 Udhaari Book</span>
+      <span class="m-sub">बाकी रक्कम ट्रॅक करा</span>
+    </button>
+    <button class="mod-btn" id="nav-emi" onclick="switchModule('emi')">
+      <span class="m-title">🧮 EMI Calculator</span>
+      <span class="m-sub">हप्त्यांचा हिशोब</span>
+    </button>
+    <button class="mod-btn" id="nav-profit" onclick="switchModule('profit')">
+      <span class="m-title">📈 Profit Tracker</span>
+      <span class="m-sub">नफा आणि मार्जिन</span>
+    </button>
+    <button class="mod-btn" id="nav-stock" onclick="switchModule('stock')">
+      <span class="m-title">📦 Stock Manager</span>
+      <span class="m-sub">मालाचा साठा</span>
+    </button>
+    <button class="mod-btn" id="nav-reports" onclick="switchModule('reports')">
+      <span class="m-title">📊 Daily Reports</span>
+      <span class="m-sub">दैनिक विक्री रिपोर्ट</span>
+    </button>
+  </div>
+
+  <div class="container">
+
+    <!-- ==================== 1. SMART BILLING ==================== -->
+    <div id="mod-billing">
+      <div class="card no-print">
+        <div class="card-title">
+          <span>1. Invoice &amp; Customer Details</span>
+          <span style="font-size:0.76rem; color:var(--muted);">GST: <span id="formGstLabel">27BABPM0657D2ZZ</span></span>
+        </div>
+        <div class="grid">
+          <div class="form-group">
+            <label>Invoice No.</label>
+            <input type="text" id="invNo" value="25051" oninput="onFormEdited()" />
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="invDate" oninput="onFormEdited()" />
+          </div>
+          <div class="form-group">
+            <label>Customer Name *</label>
+            <input type="text" id="custName" value="" oninput="onFormEdited()" />
+          </div>
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input type="tel" id="custMobile" value="" oninput="onFormEdited()" />
+          </div>
+          <div class="form-group">
+            <label>Customer GST No.</label>
+            <input type="text" id="custGst" value="" oninput="onFormEdited()" />
+          </div>
+          <div class="form-group">
+            <label>Payment Mode</label>
+            <select id="payMode" onchange="onFormEdited()">
+              <option value="Cash">Cash</option>
+              <option value="UPI / GPay / PhonePe">UPI / GPay / PhonePe</option>
+              <option value="Card">Card</option>
+              <option value="Finance / EMI">Finance / EMI</option>
+              <option value="Udhaari (Credit)">Udhaari (Credit)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card no-print">
+        <div class="card-title">
+          <span>2. Mobile / Item Particulars</span>
+          <button class="btn btn-outline" style="padding:4px 10px; font-size:0.76rem;" onclick="addItem()">+ Add Item</button>
+        </div>
+        <div id="itemsContainer"></div>
+
+        <div class="grid" style="margin-top:10px;">
+          <div class="form-group">
+            <label>GST Calculation Mode (Auto CGST &amp; SGST)</label>
+            <select id="gstMode" onchange="onFormEdited()">
+              <option value="inclusive">GST Included in Rate (Auto Split)</option>
+              <option value="exclusive">Add Extra GST on Rate</option>
+              <option value="none">No GST (0%)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>GST Rate (%)</label>
+            <select id="gstPercent" onchange="onFormEdited()">
+              <option value="18" selected>18% (9% CGST + 9% SGST)</option>
+              <option value="12">12% (6% CGST + 6% SGST)</option>
+              <option value="5">5% (2.5% CGST + 2.5% SGST)</option>
+              <option value="28">28% (14% CGST + 14% SGST)</option>
+              <option value="0">0%</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <button class="btn btn-primary" style="width:100%; padding:12px; font-size:0.95rem;" onclick="saveBill()">💾 Save Bill &amp; Show Invoice</button>
+        </div>
+      </div>
+
+      <!-- LIVE INVOICE PREVIEW (HIDDEN UNTIL BILL IS SAVED) -->
+      <div class="card hidden" id="previewCard">
+        <div class="card-title no-print">
+          <span>3. Tax Invoice Preview (<span id="previewFirmTag">CELL CITY</span>)</span>
+          <span style="color:var(--success); font-size:0.78rem;">✓ Saved • Print &amp; Share Ready</span>
+        </div>
+
+        <div class="preview-scroll">
+          <div class="invoice-paper" id="invoicePaper">
+            <div class="inv-top-row">
+              <div class="shop-brand">
+                <h2 id="pFirmName">CELL CITY</h2>
+                <div class="sub" id="pFirmSub">MOBILE SALES, SERVICE &amp; ACCESSORIES</div>
+                <div class="shop-addr" id="pFirmAddr">Shop No. 49, Shankeshwar Arcade, Athawada Bazar, Ratnagiri 415 612</div>
+              </div>
+              <div class="inv-meta">
+                <div class="tax-badge">TAX INVOICE</div>
+                <p id="pFirmPhone"><strong>AFZAL:</strong> 9960171047 / 7020431772</p>
+                <p><strong>Invoice No:</strong> <span id="pInvNo">25051</span></p>
+                <p><strong>Date:</strong> <span id="pDate"></span></p>
+              </div>
+            </div>
+
+            <div class="cust-box">
+              <div><strong>Customer Name:</strong> <span id="pCustName">-</span></div>
+              <div><strong>Mobile:</strong> <span id="pCustMobile">-</span></div>
+              <div><strong>Customer GST No:</strong> <span id="pCustGst">-</span></div>
+              <div><strong>Payment Mode:</strong> <span id="pPayMode">Cash</span></div>
+            </div>
+
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th class="fit">#</th>
+                  <th>Particulars (Model / IMEI / Battery / Charger / HSN)</th>
+                  <th class="fit num">Qty</th>
+                  <th class="fit num">Rate (₹)</th>
+                  <th class="fit num">Amount (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="pItemsBody"></tbody>
+            </table>
+
+            <div class="inv-bottom">
+              <div class="terms">
+                <div><strong>GST TIN: <span id="pFirmGst">27BABPM0657D2ZZ</span></strong></div>
+                <strong>TERMS OF SALE:</strong>
+                1) All transactions are subject to <span id="pFirmCity">Ratnagiri</span> Jurisdiction.<br>
+                2) Goods once sold will not be taken back/replaced.<br>
+                3) Warranty for the products is given by the company to which products belong.<br>
+                4) Problems of the warranty period products are handled by the authorised service station of the company, terms accepted.
+              </div>
+              <div>
+                <table class="totals-table">
+                  <tr>
+                    <td>Taxable Amount</td>
+                    <td style="text-align:right;" id="pSubTotal">₹0.00</td>
+                  </tr>
+                  <tr>
+                    <td>CGST (<span id="pCgstRate">9</span>%)</td>
+                    <td style="text-align:right;" id="pCgstAmt">₹0.00</td>
+                  </tr>
+                  <tr>
+                    <td>SGST (<span id="pSgstRate">9</span>%)</td>
+                    <td style="text-align:right;" id="pSgstAmt">₹0.00</td>
+                  </tr>
+                  <tr class="grand">
+                    <td>Total ₹</td>
+                    <td style="text-align:right;" id="pGrandTotal">₹0.00</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="sign-area">
+              <div style="font-style:italic; color:var(--primary); font-weight:600;">😊 Thank You! Visit Again.</div>
+              <div style="text-align:right;">
+                <div style="height:24px;"></div>
+                <strong>For <span id="pFirmSign">CELL CITY</span></strong><br>
+                <span style="font-size:0.72rem; color:#555;">Authorised Signatory</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-bar no-print">
+          <button class="btn btn-secondary" onclick="window.print()">🖨️ Print</button>
+          <button class="btn btn-whatsapp" onclick="shareWhatsApp()">📲 WhatsApp Text</button>
+          <button class="btn btn-share" id="btnShareImg" onclick="shareBillImage()">📤 Direct Share</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. UDHAARI BOOK ==================== -->
+    <div id="mod-udhaari" class="hidden no-print">
+      <div class="card">
+        <div class="card-title">
+          <span>📒 Udhaari Book (बाकी रक्कम ट्रॅक करा)</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box red"><small>Total Udhaari (येणे बाकी)</small><strong id="uTotalPending">₹0</strong></div>
+          <div class="stat-box green"><small>Total Recovered (जमा रक्कम)</small><strong id="uTotalPaid">₹0</strong></div>
+        </div>
+        <div class="grid">
+          <div class="form-group"><label>Customer Name *</label><input type="text" id="uName" /></div>
+          <div class="form-group"><label>Mobile Number *</label><input type="tel" id="uMobile" /></div>
+          <div class="form-group"><label>Item / Note</label><input type="text" id="uNote" /></div>
+          <div class="form-group"><label>Total Amount (₹) *</label><input type="number" id="uTotal" /></div>
+          <div class="form-group"><label>Jama / Paid (₹)</label><input type="number" id="uPaid" value="0" /></div>
+          <div class="form-group"><label>Date</label><input type="date" id="uDate" /></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="addUdhaari()">+ Save Udhaari Entry</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Pending Udhaari List</span>
+          <input type="text" id="uSearch" placeholder="Search customer..." style="width:180px; padding:5px 8px; font-size:0.8rem;" oninput="renderUdhaari()" />
+        </div>
+        <div id="udhaariList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. EMI CALCULATOR ==================== -->
+    <div id="mod-emi" class="hidden no-print">
+      <div class="card">
+        <div class="card-title">
+          <span>🧮 Mobile EMI Calculator (हप्त्यांचा हिशोब)</span>
+        </div>
+        <div class="grid">
+          <div class="form-group"><label>Mobile / Product Price (₹)</label><input type="number" id="emiPrice" oninput="calcEmi()" /></div>
+          <div class="form-group"><label>Downpayment / DP (₹)</label><input type="number" id="emiDp" value="0" oninput="calcEmi()" /></div>
+          <div class="form-group"><label>Processing Fee / File Charge (₹)</label><input type="number" id="emiPf" value="0" oninput="calcEmi()" /></div>
+          <div class="form-group"><label>Annual Interest Rate (% ROI)</label><input type="number" id="emiRate" value="0" step="0.1" oninput="calcEmi()" /></div>
+          <div class="form-group">
+            <label>Tenure (Months / महिने)</label>
+            <select id="emiMonths" onchange="calcEmi()">
+              <option value="3">3 Months</option>
+              <option value="6" selected>6 Months</option>
+              <option value="8">8 Months</option>
+              <option value="9">9 Months</option>
+              <option value="12">12 Months</option>
+              <option value="18">18 Months</option>
+              <option value="24">24 Months</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="stat-grid" style="margin-top:16px;">
+          <div class="stat-box green"><small>Monthly EMI (दरमहा हप्ता)</small><strong id="resMonthlyEmi">₹0</strong></div>
+          <div class="stat-box"><small>Net Loan Amount</small><strong id="resLoanAmt">₹0</strong></div>
+          <div class="stat-box"><small>Total Downpayment (DP + PF)</small><strong id="resTotalDp">₹0</strong></div>
+          <div class="stat-box red"><small>Total Interest (एकूण व्याज)</small><strong id="resTotalInt">₹0</strong></div>
+        </div>
+
+        <button class="btn btn-whatsapp" style="width:100%;" onclick="shareEmiWhatsApp()">📲 Share EMI Quote on WhatsApp</button>
+      </div>
+    </div>
+
+    <!-- ==================== 4. PROFIT TRACKER ==================== -->
+    <div id="mod-profit" class="hidden no-print">
+      <div class="card">
+        <div class="card-title">
+          <span>📈 Profit &amp; Margin Tracker (नफा आणि मार्जिन)</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><small>Total Sales (एकूण विक्री)</small><strong id="pfTotalSales">₹0</strong></div>
+          <div class="stat-box"><small>Total Purchase Cost</small><strong id="pfTotalCost">₹0</strong></div>
+          <div class="stat-box green"><small>Net Profit (निव्वळ नफा)</small><strong id="pfNetProfit">₹0</strong></div>
+          <div class="stat-box"><small>Profit Margin (%)</small><strong id="pfMarginPct">0%</strong></div>
+        </div>
+
+        <div class="grid">
+          <div class="form-group"><label>Date</label><input type="date" id="pfDate" /></div>
+          <div class="form-group"><label>Model / Item Name *</label><input type="text" id="pfModel" /></div>
+          <div class="form-group"><label>Purchase Price / खरेदी (₹) *</label><input type="number" id="pfBuy" /></div>
+          <div class="form-group"><label>Selling Price / विक्री (₹) *</label><input type="number" id="pfSell" /></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="addProfitEntry()">+ Add Profit Entry</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Profit Ledger</span></div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Model / Item</th>
+                <th>Buy (₹)</th>
+                <th>Sell (₹)</th>
+                <th>Profit (₹)</th>
+                <th>Margin</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="profitTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. STOCK MANAGER ==================== -->
+    <div id="mod-stock" class="hidden no-print">
+      <div class="card">
+        <div class="card-title">
+          <span>📦 Stock Manager (मालाचा साठा)</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-box"><small>Total Units in Stock</small><strong id="stTotalQty">0</strong></div>
+          <div class="stat-box green"><small>Total Stock Value (Purchase)</small><strong id="stTotalVal">₹0</strong></div>
+        </div>
+        <div class="grid">
+          <div class="form-group"><label>Brand / Model Name *</label><input type="text" id="stModel" /></div>
+          <div class="form-group"><label>IMEI / Serial (Optional)</label><input type="text" id="stImei" /></div>
+          <div class="form-group"><label>Quantity (नग) *</label><input type="number" id="stQty" value="1" min="0" /></div>
+          <div class="form-group"><label>Purchase Rate (₹)</label><input type="number" id="stBuy" /></div>
+          <div class="form-group"><label>Selling Rate (₹)</label><input type="number" id="stSell" /></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="addStockItem()">+ Add to Stock</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Available Stock List</span>
+          <input type="text" id="stSearch" placeholder="Search model..." style="width:170px; padding:5px 8px; font-size:0.8rem;" oninput="renderStock()" />
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>IMEI</th>
+                <th>Qty</th>
+                <th>Buy ₹</th>
+                <th>Sell ₹</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 6. DAILY REPORTS & SAVED BILLS ==================== -->
+    <div id="mod-reports" class="hidden no-print">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Daily Sales Report (दैनिक विक्री रिपोर्ट)</span>
+          <input type="date" id="repDateFilter" style="width:155px; padding:5px 8px; font-size:0.82rem;" onchange="renderReports()" />
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box"><small>Selected Date Bills</small><strong id="repDayBills">0</strong></div>
+          <div class="stat-box green"><small>Selected Date Sales</small><strong id="repDaySales">₹0</strong></div>
+          <div class="stat-box"><small>All-Time Bills</small><strong id="repAllBills">0</strong></div>
+          <div class="stat-box"><small>All-Time Sales</small><strong id="repAllSales">₹0</strong></div>
+        </div>
+
+        <div class="backup-bar">
+          <button class="btn btn-primary" onclick="downloadBackup()">⬇️ Download Full Backup</button>
+          <button class="btn btn-whatsapp" onclick="backupToWhatsApp()">📲 WhatsApp Report</button>
+          <button class="btn btn-outline" onclick="document.getElementById('restoreFile').click()">⬆️ Restore Backup</button>
+          <input type="file" id="restoreFile" accept=".json" class="hidden" onchange="restoreBackup(event)" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Saved Invoices (<span id="billCount">0</span>)</span>
+          <input type="text" id="searchBox" placeholder="Search name, mobile, bill no..." style="padding:6px 10px; font-size:0.82rem; width:200px;" oninput="renderReports()" />
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cell_city_bills_v2';
+    const FIRMS_KEY = 'billing_firms_v2';
+    const UDHAARI_KEY = 'cell_city_udhaari_v1';
+    const PROFIT_KEY = 'cell_city_profit_v1';
+    const STOCK_KEY = 'cell_city_stock_v1';
+
+    const DEFAULT_FIRMS = [
+      {
+        id: 'cell_city',
+        name: 'CELL CITY',
+        sub: 'MOBILE SALES, SERVICE & ACCESSORIES',
+        addr: 'Shop No. 49, Shankeshwar Arcade, Athawada Bazar, Ratnagiri 415 612',
+        phone: 'AFZAL: 9960171047 / 7020431772',
+        gst: '27BABPM0657D2ZZ',
+        city: 'Ratnagiri'
+      }
+    ];
+
+    let activeFirm = DEFAULT_FIRMS[0];
+    let items = [];
+    let scanStream = null;
+    let activeScanIndex = null;
+    let torchOn = false;
+    let nativeBarcodeTimer = null;
+    let isBillSaved = false;
+
+    /* MODULE SWITCHING */
+    function switchModule(modName) {
+      const modules = ['billing', 'udhaari', 'emi', 'profit', 'stock', 'reports'];
+      modules.forEach(m => {
+        document.getElementById('mod-' + m).classList.toggle('hidden', m !== modName);
+        document.getElementById('nav-' + m).classList.toggle('active', m === modName);
+      });
+      if (modName === 'udhaari') renderUdhaari();
+      if (modName === 'emi') calcEmi();
+      if (modName === 'profit') renderProfit();
+      if (modName === 'stock') renderStock();
+      if (modName === 'reports') renderReports();
+    }
+
+    function hidePreviewUntilSaved() {
+      isBillSaved = false;
+      document.getElementById('previewCard').classList.add('hidden');
+    }
+
+    function showSavedPreview() {
+      isBillSaved = true;
+      updatePreview();
+      const card = document.getElementById('previewCard');
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function onFormEdited() {
+      hidePreviewUntilSaved();
+    }
+
+    /* FIRM MANAGEMENT */
+    function getFirms() {
+      const saved = localStorage.getItem(FIRMS_KEY);
+      if (!saved) {
+        localStorage.setItem(FIRMS_KEY, JSON.stringify(DEFAULT_FIRMS));
+        return DEFAULT_FIRMS;
+      }
+      return JSON.parse(saved);
+    }
+
+    function setFirms(firms) {
+      localStorage.setItem(FIRMS_KEY, JSON.stringify(firms));
+    }
+
+    function renderFirmList() {
+      const firms = getFirms();
+      const container = document.getElementById('firmListContainer');
+      container.innerHTML = '';
+
+      firms.forEach((firm) => {
+        const div = document.createElement('div');
+        div.className = 'firm-card' + (activeFirm && activeFirm.id === firm.id ? ' selected' : '');
+        div.innerHTML = `
+          <div style="flex:1;" onclick="selectFirm('${firm.id}')">
+            <h4>${firm.name}</h4>
+            <small>${firm.addr}</small>
+            <small><strong>${firm.phone}</strong> ${firm.gst && firm.gst !== '-' ? ' • GST: ' + firm.gst : ''}</small>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="selectFirm('${firm.id}')">Select</button>
+            ${firm.id !== 'cell_city' ? `<button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:0.7rem;" onclick="deleteFirm(event, '${firm.id}')">Remove</button>` : ''}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function openFirmSelector() {
+      renderFirmList();
+      document.getElementById('firmModalOverlay').classList.remove('hidden');
+    }
+
+    function selectFirm(firmId) {
+      const firms = getFirms();
+      const found = firms.find(f => f.id === firmId);
+      if (!found) return;
+      activeFirm = found;
+      applyFirmToUI();
+      hidePreviewUntilSaved();
+      document.getElementById('firmModalOverlay').classList.add('hidden');
+    }
+
+    function applyFirmToUI() {
+      document.getElementById('topFirmName').innerText = activeFirm.name;
+      document.getElementById('topFirmSub').innerText = `${activeFirm.sub} • ${activeFirm.city}`;
+      document.getElementById('formGstLabel').innerText = activeFirm.gst || '-';
+      document.getElementById('previewFirmTag').innerText = activeFirm.name;
+
+      document.getElementById('pFirmName').innerText = activeFirm.name;
+      document.getElementById('pFirmSub').innerText = activeFirm.sub;
+      document.getElementById('pFirmAddr').innerText = activeFirm.addr;
+      document.getElementById('pFirmPhone').innerHTML = activeFirm.phone;
+      document.getElementById('pFirmGst').innerText = activeFirm.gst || '-';
+      document.getElementById('pFirmCity').innerText = activeFirm.city || 'Ratnagiri';
+      document.getElementById('pFirmSign').innerText = activeFirm.name;
+    }
+
+    function toggleNewFirmForm() {
+      document.getElementById('newFirmForm').classList.toggle('hidden');
+    }
+
+    function saveNewFirm() {
+      const name = document.getElementById('nfName').value.trim();
+      const addr = document.getElementById('nfAddr').value.trim();
+      if (!name || !addr) {
+        alert('Krupaya Firm Name ani Address bhara.');
+        return;
+      }
+
+      const newFirm = {
+        id: 'firm_' + Date.now(),
+        name: name.toUpperCase(),
+        sub: document.getElementById('nfSub').value.trim() || 'MOBILE SALES, SERVICE & ACCESSORIES',
+        addr: addr,
+        phone: document.getElementById('nfPhone').value.trim() || '-',
+        gst: document.getElementById('nfGst').value.trim() || '-',
+        city: document.getElementById('nfCity').value.trim() || 'Ratnagiri'
+      };
+
+      const firms = getFirms();
+      firms.push(newFirm);
+      setFirms(firms);
+
+      document.getElementById('nfName').value = '';
+      document.getElementById('nfAddr').value = '';
+      document.getElementById('nfPhone').value = '';
+      document.getElementById('nfGst').value = '';
+      document.getElementById('newFirmForm').classList.add('hidden');
+      selectFirm(newFirm.id);
+    }
+
+    function deleteFirm(event, firmId) {
+      event.stopPropagation();
+      if (!confirm('Hi firm list madhun kadhun takaychi ka?')) return;
+      const firms = getFirms().filter(f => f.id !== firmId);
+      setFirms(firms);
+      renderFirmList();
+    }
+
+    function getBills() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    }
+
+    function setBills(bills) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bills));
+      document.getElementById('billCount').innerText = bills.length;
+    }
+
+    function formatDateDisplay(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    /* IMEI BARCODE + OCR SCANNER */
+    function applyZoom(val) {
+      document.getElementById('zoomVal').innerText = val + 'x';
+      const video = document.getElementById('scannerVideo');
+      video.style.transform = `scale(${val})`;
+    }
+
+    async function startScanner(index) {
+      activeScanIndex = index;
+      torchOn = false;
+      const modal = document.getElementById('scannerModal');
+      const video = document.getElementById('scannerVideo');
+      const hint = document.getElementById('scannerHint');
+      document.getElementById('imeiChoices').innerHTML = '';
+
+      modal.classList.remove('hidden');
+      hint.innerText = 'Box varil IMEI numbers hirvya box madhe gheun "📸 Read IMEI" daba.';
+
+      try {
+        scanStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+        });
+        video.srcObject = scanStream;
+        await video.play();
+        applyZoom(document.getElementById('zoomSlider').value);
+
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['code_128', 'ean_13', 'code_39', 'itf'] });
+          nativeBarcodeTimer = setInterval(async () => {
+            if (video.readyState === 4) {
+              try {
+                const codes = await detector.detect(video);
+                if (codes.length > 0) {
+                  const found = find15DigitImeis(codes[0].rawValue);
+                  if (found.length > 0) selectImeiValue(found[0]);
+                }
+              } catch (e) {}
+            }
+          }, 400);
+        }
+      } catch (err) {
+        hint.innerText = 'Live camera blocked ahe. Khali "📱 Phone Camera" button dabun box cha photo kadha.';
+      }
+    }
+
+    async function toggleTorch() {
+      if (!scanStream) return;
+      const track = scanStream.getVideoTracks()[0];
+      if (!track || !track.getCapabilities || !track.getCapabilities().torch) return;
+      torchOn = !torchOn;
+      await track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {});
+    }
+
+    function find15DigitImeis(text) {
+      if (!text) return [];
+      const cleaned = text.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1');
+      const matches = cleaned.match(/\b\d{15}\b/g);
+      if (matches && matches.length > 0) return [...new Set(matches)];
+      const loose = cleaned.match(/\d{14,16}/g);
+      return loose ? [...new Set(loose)] : [];
+    }
+
+    async function captureAndReadImei() {
+      const video = document.getElementById('scannerVideo');
+      if (!video || video.readyState < 2) {
+        document.getElementById('nativeCamInput').click();
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      await runOcrOnImage(canvas);
+    }
+
+    function scanFromNativePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = async function () { await runOcrOnImage(img); };
+      img.src = URL.createObjectURL(file);
+      event.target.value = '';
+    }
+
+    async function runOcrOnImage(imageSource) {
+      const hint = document.getElementById('scannerHint');
+      const btn = document.getElementById('btnReadImei');
+      const choicesDiv = document.getElementById('imeiChoices');
+      choicesDiv.innerHTML = '';
+
+      if (typeof Tesseract === 'undefined') {
+        alert('OCR engine load zale nahi. Internet connection check kara.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = '⏳ Reading...';
+      hint.innerText = '⏳ Box varil 15-digit IMEI number vachat ahe...';
+
+      try {
+        const result = await Tesseract.recognize(imageSource, 'eng', {
+          tessedit_char_whitelist: '0123456789IMEISN:/ -'
+        });
+        const imeis = find15DigitImeis(result.data.text || '');
+        btn.disabled = false;
+        btn.innerText = '📸 Read IMEI';
+
+        if (imeis.length === 1) {
+          selectImeiValue(imeis[0]);
+        } else if (imeis.length > 1) {
+          hint.innerText = 'Box var 2 IMEI sapadle — ek nivada:';
+          imeis.forEach((num, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-whatsapp';
+            b.innerText = `IMEI ${idx + 1}: ${num}`;
+            b.onclick = () => selectImeiValue(num);
+            choicesDiv.appendChild(b);
+          });
+        } else {
+          hint.innerText = '❌ 15-digit IMEI clear disla nahi. "📱 Phone Camera" ne javalun photo kadha.';
+        }
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = '📸 Read IMEI';
+        hint.innerText = 'Error reading image. Punha prayatna kara.';
+      }
+    }
+
+    function selectImeiValue(imei) {
+      items[activeScanIndex].imei = imei;
+      stopScanner();
+      renderItemsForm();
+      hidePreviewUntilSaved();
+    }
+
+    function stopScanner() {
+      if (nativeBarcodeTimer) { clearInterval(nativeBarcodeTimer); nativeBarcodeTimer = null; }
+      if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+      torchOn = false;
+      document.getElementById('scannerModal').classList.add('hidden');
+    }
+
+    /* BILLING ITEMS */
+    function addItem(data = null) {
+      items.push(data || { model: '', imei: '', battery: '', charger: '', hsn: '', qty: '', rate: '' });
+      renderItemsForm();
+      hidePreviewUntilSaved();
+    }
+
+    function removeItem(index) {
+      if (items.length === 1) { alert('At least one item row is required.'); return; }
+      items.splice(index, 1);
+      renderItemsForm();
+      hidePreviewUntilSaved();
+    }
+
+    function updateItemField(index, field, value) {
+      items[index][field] = value;
+      hidePreviewUntilSaved();
+    }
+
+    function renderItemsForm() {
+      const container = document.getElementById('itemsContainer');
+      container.innerHTML = '';
+      items.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'item-box';
+        div.innerHTML = `
+          <div class="item-header">
+            <span>Item #${idx + 1}</span>
+            ${items.length > 1 ? `<button class="btn btn-danger" onclick="removeItem(${idx})">Remove</button>` : ''}
+          </div>
+          <div class="grid">
+            <div class="form-group"><label>Item / Model Name *</label><input type="text" value="${item.model}" oninput="updateItemField(${idx}, 'model', this.value)" /></div>
+            <div class="form-group">
+              <label>IMEI No.</label>
+              <div class="imei-group">
+                <input type="text" value="${item.imei}" oninput="updateItemField(${idx}, 'imei', this.value)" />
+                <button type="button" class="btn btn-scan" onclick="startScanner(${idx})">📷 Scan</button>
+              </div>
+            </div>
+            <div class="form-group"><label>Battery No.</label><input type="text" value="${item.battery}" oninput="updateItemField(${idx}, 'battery', this.value)" /></div>
+            <div class="form-group"><label>Charger No.</label><input type="text" value="${item.charger}" oninput="updateItemField(${idx}, 'charger', this.value)" /></div>
+            <div class="form-group"><label>HSN Code</label><input type="text" value="${item.hsn}" oninput="updateItemField(${idx}, 'hsn', this.value)" /></div>
+            <div class="form-group"><label>Quantity *</label><input type="number" min="1" value="${item.qty}" oninput="updateItemField(${idx}, 'qty', this.value)" /></div>
+            <div class="form-group"><label>Rate (₹) *</label><input type="number" min="0" value="${item.rate}" oninput="updateItemField(${idx}, 'rate', this.value)" /></div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function calculateTotals(targetItems = items, targetGstMode = null, targetGstPct = null) {
+      let rawSum = 0;
+      targetItems.forEach(it => {
+        rawSum += (parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0);
+      });
+
+      const gstMode = targetGstMode !== null ? targetGstMode : document.getElementById('gstMode').value;
+      const gstPct = targetGstPct !== null ? parseFloat(targetGstPct) : (parseFloat(document.getElementById('gstPercent').value) || 0);
+
+      let subTotal = rawSum, cgst = 0, sgst = 0, grandTotal = rawSum;
+      if (gstMode === 'exclusive' && gstPct > 0) {
+        const totalTax = (rawSum * gstPct) / 100;
+        cgst = totalTax / 2; sgst = totalTax / 2; grandTotal = rawSum + totalTax;
+      } else if (gstMode === 'inclusive' && gstPct > 0) {
+        subTotal = rawSum / (1 + gstPct / 100);
+        const totalTax = rawSum - subTotal;
+        cgst = totalTax / 2; sgst = totalTax / 2; grandTotal = rawSum;
+      }
+      return { subTotal, cgst, sgst, grandTotal, gstMode, gstPct };
+    }
+
+    function updatePreview() {
+      document.getElementById('pInvNo').innerText = document.getElementById('invNo').value || '-';
+      document.getElementById('pDate').innerText = formatDateDisplay(document.getElementById('invDate').value);
+      document.getElementById('pCustName').innerText = document.getElementById('custName').value || '-';
+      document.getElementById('pCustMobile').innerText = document.getElementById('custMobile').value || '-';
+      document.getElementById('pCustGst').innerText = document.getElementById('custGst').value || '-';
+      document.getElementById('pPayMode').innerText = document.getElementById('payMode').value;
+
+      const tbody = document.getElementById('pItemsBody');
+      tbody.innerHTML = '';
+
+      items.forEach((it, idx) => {
+        const q = parseFloat(it.qty) || 0;
+        const r = parseFloat(it.rate) || 0;
+        const amt = q * r;
+
+        let details = `<strong>${it.model || '-'}</strong>`;
+        if (it.imei) details += `<br><span style="font-size:0.9em;">IMEI: ${it.imei}</span>`;
+        if (it.battery) details += `<br><span style="font-size:0.9em;">Battery No: ${it.battery}</span>`;
+        if (it.charger) details += `<br><span style="font-size:0.9em;">Charger No: ${it.charger}</span>`;
+        if (it.hsn) details += `<br><span style="font-size:0.88em; color:#555;">HSN: ${it.hsn}</span>`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="fit">${idx + 1}</td>
+          <td class="particulars-col">${details}</td>
+          <td class="fit num">${q || ''}</td>
+          <td class="fit num">${r ? r.toLocaleString('en-IN') : ''}</td>
+          <td class="fit num"><strong>${amt ? amt.toLocaleString('en-IN') : '0'}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totals = calculateTotals();
+      const halfRate = totals.gstMode === 'none' ? 0 : (totals.gstPct / 2);
+
+      document.getElementById('pSubTotal').innerText = '₹' + totals.subTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('pCgstRate').innerText = halfRate;
+      document.getElementById('pSgstRate').innerText = halfRate;
+      document.getElementById('pCgstAmt').innerText = '₹' + totals.cgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('pSgstAmt').innerText = '₹' + totals.sgst.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('pGrandTotal').innerText = '₹' + Math.round(totals.grandTotal).toLocaleString('en-IN');
+    }
+
+    function saveBill() {
+      const custName = document.getElementById('custName').value.trim();
+      if (!custName) { alert('Please enter Customer Name before saving.'); return; }
+
+      const totals = calculateTotals();
+      const grandTotal = Math.round(totals.grandTotal);
+      const payMode = document.getElementById('payMode').value;
+
+      const billObj = {
+        firmId: activeFirm.id,
+        firmName: activeFirm.name,
+        invNo: document.getElementById('invNo').value.trim(),
+        date: document.getElementById('invDate').value,
+        custName,
+        custMobile: document.getElementById('custMobile').value.trim(),
+        custGst: document.getElementById('custGst').value.trim(),
+        payMode,
+        gstMode: document.getElementById('gstMode').value,
+        gstPercent: document.getElementById('gstPercent').value,
+        grandTotal,
+        items: JSON.parse(JSON.stringify(items))
+      };
+
+      const bills = getBills();
+      const existingIdx = bills.findIndex(b => b.invNo === billObj.invNo && (b.firmName || 'CELL CITY') === billObj.firmName);
+      if (existingIdx >= 0) {
+        if (!confirm(`Bill #${billObj.invNo} (${billObj.firmName}) aadhi pasun save ahe. Update karayche ka?`)) return;
+        bills[existingIdx] = billObj;
+      } else {
+        bills.unshift(billObj);
+        // Auto-deduct matching stock quantity on new bill
+        deductStockOnSale(billObj.items);
+        // Auto-add to Udhaari Book if payment mode is Udhaari
+        if (payMode === 'Udhaari (Credit)' && grandTotal > 0) {
+          const udhaariList = getList(UDHAARI_KEY);
+          udhaariList.unshift({
+            id: 'u_' + Date.now(),
+            name: custName,
+            mobile: billObj.custMobile,
+            note: `Bill #${billObj.invNo} (${billObj.items.map(i => i.model).filter(Boolean).join(', ')})`,
+            total: grandTotal,
+            paid: 0,
+            date: billObj.date
+          });
+          setList(UDHAARI_KEY, udhaariList);
+        }
+      }
+      setBills(bills);
+      showSavedPreview();
+    }
+
+    function buildPlainTextReceipt() {
+      const custName = document.getElementById('custName').value.trim() || 'Customer';
+      const invNo = document.getElementById('invNo').value;
+      const date = formatDateDisplay(document.getElementById('invDate').value);
+      const totals = calculateTotals();
+
+      let itemLines = items.map((it, i) => {
+        const q = parseFloat(it.qty) || 0;
+        const r = parseFloat(it.rate) || 0;
+        return `${i + 1}. ${it.model || 'Item'}${it.imei ? ' (IMEI: ' + it.imei + ')' : ''} - ₹${(q * r).toLocaleString('en-IN')}`;
+      }).join('\n');
+
+      return `*${activeFirm.name} - TAX INVOICE*\n${activeFirm.addr}\n------------------------\n*Bill No:* #${invNo}\n*Date:* ${date}\n*Customer:* ${custName}\n------------------------\n${itemLines}\n------------------------\n*Taxable:* ₹${totals.subTotal.toFixed(2)}\n*CGST + SGST:* ₹${(totals.cgst + totals.sgst).toFixed(2)}\n*Total Amount:* ₹${Math.round(totals.grandTotal).toLocaleString('en-IN')}\nThank you for shopping at ${activeFirm.name}!`;
+    }
+
+    function shareWhatsApp() {
+      if (!isBillSaved) { alert('Krupaya aadhi bill Save kara.'); return; }
+      let phone = document.getElementById('custMobile').value.replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+      const msg = encodeURIComponent(buildPlainTextReceipt());
+      window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    async function shareBillImage() {
+      if (!isBillSaved) { alert('Krupaya aadhi bill Save kara.'); return; }
+      const btn = document.getElementById('btnShareImg');
+      const paper = document.getElementById('invoicePaper');
+      const invNo = document.getElementById('invNo').value.trim() || 'Invoice';
+      const custName = document.getElementById('custName').value.trim() || 'Customer';
+
+      if (typeof html2canvas === 'undefined') { alert('Internet connection check kara.'); return; }
+      btn.disabled = true;
+      btn.innerText = '⏳ Creating Image...';
+
+      const cloneWrapper = document.createElement('div');
+      cloneWrapper.style.cssText = 'position:fixed; left:-9999px; top:0; width:794px; background:#fff; padding:16px;';
+      const clonedPaper = paper.cloneNode(true);
+      clonedPaper.style.cssText = 'width:100%; min-width:100%; border:2px solid #000;';
+      cloneWrapper.appendChild(clonedPaper);
+      document.body.appendChild(cloneWrapper);
+
+      try {
+        const canvas = await html2canvas(cloneWrapper, { scale: 2.2, width: 794, windowWidth: 794, backgroundColor: '#ffffff', useCORS: true });
+        document.body.removeChild(cloneWrapper);
+        canvas.toBlob(async (blob) => {
+          btn.disabled = false;
+          btn.innerText = '📤 Direct Share';
+          if (!blob) return;
+          const fileName = `${activeFirm.name.replace(/\s+/g, '_')}_Bill_${invNo}.png`;
+          const file = new File([blob], fileName, { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: `${activeFirm.name} Invoice #${invNo}`, text: `Tax Invoice #${invNo} - ${custName}` }).catch(() => {});
+          } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }
+        }, 'image/png');
+      } catch (err) {
+        if (document.body.contains(cloneWrapper)) document.body.removeChild(cloneWrapper);
+        btn.disabled = false;
+        btn.innerText = '📤 Direct Share';
+      }
+    }
+
+    /* GENERIC STORAGE HELPERS */
+    function getList(key) {
+      const d = localStorage.getItem(key);
+      return d ? JSON.parse(d) : [];
+    }
+    function setList(key, arr) {
+      localStorage.setItem(key, JSON.stringify(arr));
+    }
+
+    /* ==================== 2. UDHAARI BOOK LOGIC ==================== */
+    function addUdhaari() {
+      const name = document.getElementById('uName').value.trim();
+      const total = parseFloat(document.getElementById('uTotal').value) || 0;
+      if (!name || total <= 0) { alert('Customer Name ani Total Amount bhara.'); return; }
+
+      const list = getList(UDHAARI_KEY);
+      list.unshift({
+        id: 'u_' + Date.now(),
+        name,
+        mobile: document.getElementById('uMobile').value.trim(),
+        note: document.getElementById('uNote').value.trim(),
+        total,
+        paid: parseFloat(document.getElementById('uPaid').value) || 0,
+        date: document.getElementById('uDate').value || new Date().toISOString().split('T')[0]
+      });
+      setList(UDHAARI_KEY, list);
+      document.getElementById('uName').value = '';
+      document.getElementById('uMobile').value = '';
+      document.getElementById('uNote').value = '';
+      document.getElementById('uTotal').value = '';
+      document.getElementById('uPaid').value = '0';
+      renderUdhaari();
+    }
+
+    function receiveUdhaariPayment(id) {
+      const list = getList(UDHAARI_KEY);
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      const pending = item.total - item.paid;
+      const amtStr = prompt(`${item.name} yanchi baki rakkam ₹${pending} ahe. Aaj kiti rakkam jama zali (₹)?`, pending);
+      if (amtStr === null) return;
+      const amt = parseFloat(amtStr) || 0;
+      if (amt <= 0) return;
+      item.paid = Math.min(item.total, item.paid + amt);
+      setList(UDHAARI_KEY, list);
+      renderUdhaari();
+    }
+
+    function sendUdhaariReminder(id) {
+      const item = getList(UDHAARI_KEY).find(x => x.id === id);
+      if (!item) return;
+      const pending = item.total - item.paid;
+      let phone = (item.mobile || '').replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+      const msg = encodeURIComponent(`Namaskar ${item.name},\n*${activeFirm.name}* kadun gentle reminder: Tumchi *₹${pending.toLocaleString('en-IN')}* baki rakkam (${item.note || 'Mobile/Accessories'}) pending ahe. Krupaya lavkarat lavkar jama karavi. Dhanyavad!`);
+      window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    function deleteUdhaari(id) {
+      if (!confirm('Udhaari entry delete karaychi ka?')) return;
+      setList(UDHAARI_KEY, getList(UDHAARI_KEY).filter(x => x.id !== id));
+      renderUdhaari();
+    }
+
+    function renderUdhaari() {
+      const list = getList(UDHAARI_KEY);
+      const q = (document.getElementById('uSearch').value || '').toLowerCase();
+      let totalPending = 0, totalPaid = 0;
+
+      list.forEach(x => {
+        totalPending += Math.max(0, x.total - x.paid);
+        totalPaid += x.paid;
+      });
+
+      document.getElementById('uTotalPending').innerText = '₹' + totalPending.toLocaleString('en-IN');
+      document.getElementById('uTotalPaid').innerText = '₹' + totalPaid.toLocaleString('en-IN');
+
+      const container = document.getElementById('udhaariList');
+      container.innerHTML = '';
+      const filtered = list.filter(x => x.name.toLowerCase().includes(q) || (x.mobile && x.mobile.includes(q)));
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="color:#64748b; text-align:center; padding:16px;">No udhaari entries found.</p>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        const pending = Math.max(0, item.total - item.paid);
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div>
+            <strong>${item.name}</strong> <span style="font-size:0.78rem; color:#64748b;">(${item.mobile || '-'})</span>
+            <div style="font-size:0.78rem; color:#475569;">${formatDateDisplay(item.date)} • ${item.note || '-'}</div>
+            <div style="font-size:0.78rem; margin-top:2px;">Total: ₹${item.total.toLocaleString('en-IN')} | Jama: ₹${item.paid.toLocaleString('en-IN')}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:800; color:${pending > 0 ? 'var(--danger)' : 'var(--success)'}; margin-bottom:6px;">
+              ${pending > 0 ? 'Baki: ₹' + pending.toLocaleString('en-IN') : '✓ Full Paid'}
+            </div>
+            <div style="display:flex; gap:5px; justify-content:flex-end;">
+              ${pending > 0 ? `<button class="btn btn-primary" style="padding:4px 9px; font-size:0.76rem;" onclick="receiveUdhaariPayment('${item.id}')">+ Jama</button>` : ''}
+              ${pending > 0 ? `<button class="btn btn-whatsapp" style="padding:4px 9px; font-size:0.76rem;" onclick="sendUdhaariReminder('${item.id}')">📲 Remind</button>` : ''}
+              <button class="btn btn-danger" style="padding:4px 8px; font-size:0.76rem;" onclick="deleteUdhaari('${item.id}')">✖</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    /* ==================== 3. EMI CALCULATOR LOGIC ==================== */
+    function calcEmi() {
+      const price = parseFloat(document.getElementById('emiPrice').value) || 0;
+      const dp = parseFloat(document.getElementById('emiDp').value) || 0;
+      const pf = parseFloat(document.getElementById('emiPf').value) || 0;
+      const annualRate = parseFloat(document.getElementById('emiRate').value) || 0;
+      const months = parseInt(document.getElementById('emiMonths').value) || 6;
+
+      const loanAmt = Math.max(0, price - dp);
+      let monthlyEmi = 0;
+      let totalInt = 0;
+
+      if (loanAmt > 0) {
+        if (annualRate === 0) {
+          monthlyEmi = loanAmt / months;
+        } else {
+          const r = annualRate / 12 / 100;
+          monthlyEmi = (loanAmt * r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+          totalInt = (monthlyEmi * months) - loanAmt;
+        }
+      }
+
+      document.getElementById('resMonthlyEmi').innerText = '₹' + Math.round(monthlyEmi).toLocaleString('en-IN');
+      document.getElementById('resLoanAmt').innerText = '₹' + Math.round(loanAmt).toLocaleString('en-IN');
+      document.getElementById('resTotalDp').innerText = '₹' + Math.round(dp + pf).toLocaleString('en-IN');
+      document.getElementById('resTotalInt').innerText = '₹' + Math.round(totalInt).toLocaleString('en-IN');
+    }
+
+    function shareEmiWhatsApp() {
+      const price = document.getElementById('emiPrice').value || 0;
+      const dp = document.getElementById('resTotalDp').innerText;
+      const loan = document.getElementById('resLoanAmt').innerText;
+      const months = document.getElementById('emiMonths').value;
+      const emi = document.getElementById('resMonthlyEmi').innerText;
+
+      const msg = encodeURIComponent(`*${activeFirm.name} - EMI QUOTATION*\n------------------------\nMobile Price: ₹${Number(price).toLocaleString('en-IN')}\nDownpayment (DP): ${dp}\nLoan Amount: ${loan}\nTenure: ${months} Months\n*Monthly EMI: ${emi}*\n------------------------\nVisit ${activeFirm.name}, Ratnagiri!`);
+      window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    /* ==================== 4. PROFIT TRACKER LOGIC ==================== */
+    function addProfitEntry() {
+      const model = document.getElementById('pfModel').value.trim();
+      const buy = parseFloat(document.getElementById('pfBuy').value) || 0;
+      const sell = parseFloat(document.getElementById('pfSell').value) || 0;
+      if (!model || sell <= 0) { alert('Model Name ani Selling Price bhara.'); return; }
+
+      const list = getList(PROFIT_KEY);
+      list.unshift({
+        id: 'pf_' + Date.now(),
+        date: document.getElementById('pfDate').value || new Date().toISOString().split('T')[0],
+        model,
+        buy,
+        sell
+      });
+      setList(PROFIT_KEY, list);
+      document.getElementById('pfModel').value = '';
+      document.getElementById('pfBuy').value = '';
+      document.getElementById('pfSell').value = '';
+      renderProfit();
+    }
+
+    function deleteProfit(id) {
+      if (!confirm('Entry delete karaychi ka?')) return;
+      setList(PROFIT_KEY, getList(PROFIT_KEY).filter(x => x.id !== id));
+      renderProfit();
+    }
+
+    function renderProfit() {
+      const list = getList(PROFIT_KEY);
+      let sales = 0, cost = 0;
+      list.forEach(x => { sales += x.sell; cost += x.buy; });
+      const net = sales - cost;
+      const margin = sales > 0 ? ((net / sales) * 100).toFixed(1) : '0';
+
+      document.getElementById('pfTotalSales').innerText = '₹' + sales.toLocaleString('en-IN');
+      document.getElementById('pfTotalCost').innerText = '₹' + cost.toLocaleString('en-IN');
+      document.getElementById('pfNetProfit').innerText = '₹' + net.toLocaleString('en-IN');
+      document.getElementById('pfMarginPct').innerText = margin + '%';
+
+      const tbody = document.getElementById('profitTableBody');
+      tbody.innerHTML = '';
+      list.forEach(x => {
+        const p = x.sell - x.buy;
+        const m = x.sell > 0 ? ((p / x.sell) * 100).toFixed(1) + '%' : '0%';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${formatDateDisplay(x.date)}</td>
+          <td><strong>${x.model}</strong></td>
+          <td>₹${x.buy.toLocaleString('en-IN')}</td>
+          <td>₹${x.sell.toLocaleString('en-IN')}</td>
+          <td style="color:${p >= 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">₹${p.toLocaleString('en-IN')}</td>
+          <td>${m}</td>
+          <td><button class="btn btn-danger" onclick="deleteProfit('${x.id}')">✖</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ==================== 5. STOCK MANAGER LOGIC ==================== */
+    function addStockItem() {
+      const model = document.getElementById('stModel').value.trim();
+      const qty = parseInt(document.getElementById('stQty').value) || 0;
+      if (!model) { alert('Model Name bhara.'); return; }
+
+      const list = getList(STOCK_KEY);
+      list.unshift({
+        id: 'st_' + Date.now(),
+        model,
+        imei: document.getElementById('stImei').value.trim(),
+        qty,
+        buy: parseFloat(document.getElementById('stBuy').value) || 0,
+        sell: parseFloat(document.getElementById('stSell').value) || 0
+      });
+      setList(STOCK_KEY, list);
+      document.getElementById('stModel').value = '';
+      document.getElementById('stImei').value = '';
+      document.getElementById('stQty').value = '1';
+      document.getElementById('stBuy').value = '';
+      document.getElementById('stSell').value = '';
+      renderStock();
+    }
+
+    function updateStockQty(id, delta) {
+      const list = getList(STOCK_KEY);
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + delta);
+      setList(STOCK_KEY, list);
+      renderStock();
+    }
+
+    function deleteStock(id) {
+      if (!confirm('Stock item delete karaycha ka?')) return;
+      setList(STOCK_KEY, getList(STOCK_KEY).filter(x => x.id !== id));
+      renderStock();
+    }
+
+    function deductStockOnSale(soldItems) {
+      const stock = getList(STOCK_KEY);
+      let changed = false;
+      soldItems.forEach(s => {
+        const q = parseInt(s.qty) || 1;
+        const match = stock.find(st =>
+          (s.imei && st.imei === s.imei) ||
+          (s.model && st.model.toLowerCase() === s.model.toLowerCase() && st.qty > 0)
+        );
+        if (match) {
+          match.qty = Math.max(0, match.qty - q);
+          changed = true;
+        }
+      });
+      if (changed) setList(STOCK_KEY, stock);
+    }
+
+    function renderStock() {
+      const list = getList(STOCK_KEY);
+      const q = (document.getElementById('stSearch').value || '').toLowerCase();
+      let totalQty = 0, totalVal = 0;
+      list.forEach(x => { totalQty += x.qty; totalVal += x.qty * x.buy; });
+
+      document.getElementById('stTotalQty').innerText = totalQty;
+      document.getElementById('stTotalVal').innerText = '₹' + totalVal.toLocaleString('en-IN');
+
+      const tbody = document.getElementById('stockTableBody');
+      tbody.innerHTML = '';
+      list.filter(x => x.model.toLowerCase().includes(q) || (x.imei && x.imei.includes(q))).forEach(x => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${x.model}</strong></td>
+          <td>${x.imei || '-'}</td>
+          <td style="font-weight:700; color:${x.qty === 0 ? 'var(--danger)' : 'var(--success)'};">${x.qty}</td>
+          <td>₹${x.buy.toLocaleString('en-IN')}</td>
+          <td>₹${x.sell.toLocaleString('en-IN')}</td>
+          <td>
+            <button class="btn btn-outline" style="padding:3px 7px; font-size:0.75rem;" onclick="updateStockQty('${x.id}', 1)">+</button>
+            <button class="btn btn-outline" style="padding:3px 7px; font-size:0.75rem;" onclick="updateStockQty('${x.id}', -1)">-</button>
+            <button class="btn btn-danger" style="padding:3px 7px; font-size:0.75rem;" onclick="deleteStock('${x.id}')">✖</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ==================== 6. DAILY REPORTS, BACKUP & SAVED BILLS ==================== */
+    function renderReports() {
+      const bills = getBills();
+      const filterDate = document.getElementById('repDateFilter').value;
+      const q = (document.getElementById('searchBox').value || '').toLowerCase();
+
+      let dayBills = 0, daySales = 0, allSales = 0;
+      bills.forEach(b => {
+        const tot = b.grandTotal || Math.round(calculateTotals(b.items, b.gstMode, b.gstPercent).grandTotal);
+        allSales += tot;
+        if (!filterDate || b.date === filterDate) {
+          dayBills++;
+          daySales += tot;
+        }
+      });
+
+      document.getElementById('repDayBills').innerText = dayBills;
+      document.getElementById('repDaySales').innerText = '₹' + daySales.toLocaleString('en-IN');
+      document.getElementById('repAllBills').innerText = bills.length;
+      document.getElementById('repAllSales').innerText = '₹' + allSales.toLocaleString('en-IN');
+
+      const list = document.getElementById('historyList');
+      list.innerHTML = '';
+
+      const filtered = bills.filter(b =>
+        b.custName.toLowerCase().includes(q) ||
+        (b.custMobile && b.custMobile.includes(q)) ||
+        b.invNo.toLowerCase().includes(q) ||
+        (b.firmName && b.firmName.toLowerCase().includes(q))
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p style="color:#666; text-align:center; padding:20px;">No saved bills found.</p>';
+        return;
+      }
+
+      filtered.forEach(bill => {
+        const total = bill.grandTotal || Math.round(calculateTotals(bill.items, bill.gstMode, bill.gstPercent).grandTotal);
+        const fName = bill.firmName || 'CELL CITY';
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div>
+            <span style="font-size:0.7rem; background:#fdf2f5; color:var(--primary); padding:2px 6px; border-radius:4px; font-weight:700;">${fName}</span>
+            <div style="margin-top:3px;"><strong>#${bill.invNo} • ${bill.custName}</strong></div>
+            <div style="font-size:0.8rem; color:#555;">${formatDateDisplay(bill.date)} • ${bill.custMobile || '-'} • ${bill.payMode || 'Cash'}</div>
+            <div style="font-size:0.78rem; color:var(--accent); margin-top:2px;">${bill.items.map(i => i.model).filter(Boolean).join(', ')}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700; font-size:0.95rem; margin-bottom:5px;">₹${total.toLocaleString('en-IN')}</div>
+            <div style="display:flex; gap:5px; justify-content:flex-end;">
+              <button class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="loadBill('${bill.invNo}', '${fName.replace(/'/g, "\\'")}')">Open</button>
+              <button class="btn btn-danger" onclick="deleteBillProtected('${bill.invNo}', '${bill.custName.replace(/'/g, "\\'")}', '${fName.replace(/'/g, "\\'")}')">🔒 Delete</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function downloadBackup() {
+      const fullBackup = {
+        bills: getBills(),
+        udhaari: getList(UDHAARI_KEY),
+        profit: getList(PROFIT_KEY),
+        stock: getList(STOCK_KEY),
+        firms: getFirms()
+      };
+      const blob = new Blob([JSON.stringify(fullBackup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CELL_CITY_Full_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function restoreBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data)) {
+            setBills(data);
+          } else {
+            if (data.bills) setBills(data.bills);
+            if (data.udhaari) setList(UDHAARI_KEY, data.udhaari);
+            if (data.profit) setList(PROFIT_KEY, data.profit);
+            if (data.stock) setList(STOCK_KEY, data.stock);
+            if (data.firms) setFirms(data.firms);
+          }
+          renderReports();
+          alert('Full Backup restore successful!');
+        } catch (err) {
+          alert('Chukichi backup file!');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function backupToWhatsApp() {
+      const bills = getBills();
+      if (bills.length === 0) { alert('No saved bills.'); return; }
+      let lines = bills.map((b, idx) => {
+        const tot = b.grandTotal || Math.round(calculateTotals(b.items, b.gstMode, b.gstPercent).grandTotal);
+        return `${idx + 1}) [${b.firmName || 'CELL CITY'}] #${b.invNo} | ${formatDateDisplay(b.date)} | ${b.custName} | ₹${tot.toLocaleString('en-IN')}`;
+      }).join('%0A');
+      window.open(`https://wa.me/?text=*DAILY SALES REPORT (${bills.length} Bills)*%0A------------------------%0A${lines}`, '_blank');
+    }
+
+    function deleteBillProtected(invNo, custName, firmName) {
+      if (!confirm(`⚠️ Lock Alert: [${firmName}] Bill #${invNo} (${custName}) delete karayche ahe ka?`)) return;
+      if (prompt(`Bill #${invNo} kayamche delete karnyasathi box madhe DELETE type kara:`) !== 'DELETE') {
+        alert('Bill delete cancel zale.');
+        return;
+      }
+      setBills(getBills().filter(b => !(b.invNo === invNo && (b.firmName || 'CELL CITY') === firmName)));
+      renderReports();
+      alert(`Bill #${invNo} delete zale.`);
+    }
+
+    function loadBill(invNo, firmName) {
+      const bill = getBills().find(b => b.invNo === invNo && (b.firmName || 'CELL CITY') === firmName);
+      if (!bill) return;
+
+      const matchedFirm = getFirms().find(f => f.name === firmName);
+      if (matchedFirm) { activeFirm = matchedFirm; applyFirmToUI(); }
+
+      document.getElementById('invNo').value = bill.invNo;
+      document.getElementById('invDate').value = bill.date;
+      document.getElementById('custName').value = bill.custName;
+      document.getElementById('custMobile').value = bill.custMobile;
+      document.getElementById('custGst').value = bill.custGst || '';
+      document.getElementById('payMode').value = bill.payMode || 'Cash';
+      document.getElementById('gstMode').value = bill.gstMode || 'inclusive';
+      document.getElementById('gstPercent').value = bill.gstPercent || '18';
+      items = JSON.parse(JSON.stringify(bill.items));
+
+      renderItemsForm();
+      switchModule('billing');
+      showSavedPreview();
+    }
+
+    function resetNewBill() {
+      const bills = getBills();
+      const maxNo = bills.reduce((max, b) => Math.max(max, parseInt(b.invNo) || 25050), 25050);
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('invNo').value = maxNo + 1;
+      document.getElementById('invDate').value = today;
+      document.getElementById('custName').value = '';
+      document.getElementById('custMobile').value = '';
+      document.getElementById('custGst').value = '';
+      items = [];
+      addItem();
+      hidePreviewUntilSaved();
+      switchModule('billing');
+    }
+
+    window.onload = function () {
+      const today = new Date().toISOString().split('T')[0];
+      const bills = getBills();
+      document.getElementById('billCount').innerText = bills.length;
+      document.getElementById('uDate').value = today;
+      document.getElementById('pfDate').value = today;
+      document.getElementById('repDateFilter').value = today;
+      applyFirmToUI();
+      resetNewBill();
+      openFirmSelector();
+    };
+  </script>
+</body>
+</html>
